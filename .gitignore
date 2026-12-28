@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.vercel/
+.cache/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Logs and editor files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.codex/
+
+# Local source artifacts (not needed at runtime)
+/upload/
+/sound-*/
+/neon-rider.zip

@@ -1,7 +1,63 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f4f5f0"><title>MediKiosk — Check-in demo</title><link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script></head>
-<body><header><div class="shell head"><a href="./" class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="5" fill="#285744"/><path d="M17 9h6v8h8v6h-8v8h-6v-8H9v-6h8z" fill="#fff"/></svg>MediKiosk</a><span class="tag">Learning prototype</span><a href="../">Portfolio ↗</a></div></header>
-<main class="shell"><aside class="notice"><strong>Demonstration only.</strong> Use fictional data. Not a hospital service, medical assessment, or emergency tool. No real ABHA number, prescription or patient details.</aside>
-<div class="layout"><aside class="rail"><p class="eyebrow">Workspace</p><nav aria-label="Workspace"><button data-mode="patient" class="active">Patient check-in</button><button data-mode="staff">Staff mode</button><button data-mode="doctor">Doctor review</button><button data-mode="admin">Doctor admin</button></nav><div class="rail-note"><span class="dot"></span> Demo clinic<br><small>English · Local browser storage</small></div><button id="reset" class="link">Reset demo records</button></aside>
-<section id="workspace" aria-live="polite"></section></div>
-</main><footer class="shell"><span>MediKiosk · Educational project by Govind Upadhyay</span><a href="https://github.com/heydamir/unslop">Design inspired by Unslop</a></footer></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#111a1c"><title>Forest Rider — Bike Racing</title>
+<meta name="description" content="Forest Rider is a first-person motorcycle racing game with day and night forest highways, dynamic traffic and mobile-friendly controls.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="world" aria-label="Three-dimensional forest highway"></canvas>
+  <canvas id="cockpit" aria-label="Motorcycle cockpit"></canvas>
+  <div class="hud"><div><span>DISTANCE</span><strong id="distance">0.00 <small>km</small></strong></div><div class="speed"><strong id="speed">0</strong><span>KM/H</span></div><div class="right"><span>NITRO</span><div class="meter"><i id="nitro"></i></div><span id="best">BEST 0.00 KM</span></div></div>
+  <div class="top-actions"><button id="quality" title="Switch to performance graphics" aria-label="Switch to performance graphics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7 12 2l9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10"/><path d="m7 4 10 6"/></svg></button><button id="night" aria-label="Switch to night mode" title="Switch to night mode" class=""><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z"/></svg></button><button id="audio" aria-label="Mute sound" title="Mute sound" class=""><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4zM16 9q4 3 0 6m2-9q7 6 0 12"/></svg></button><button id="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen" class=""><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button><button id="pause" aria-label="Pause game" title="Pause game" class=""><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button></div>
+  <div id="touchControls"><button id="left" aria-label="Steer left" title="Steer left" class=""><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><button id="right" aria-label="Steer right" title="Steer right" class=""><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button><button id="brake" aria-label="Brake" title="Brake" class=""><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="16" rx="3"/><path d="M9 9h6m-6 3h6m-6 3h6"/></svg></button><button id="boost" aria-label="Nitro boost" title="Nitro boost" class=""><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-9 12h7l-1 8 10-13h-7z" fill="currentColor"/></svg></button></div>
+  <div id="start" class="overlay"><div class="panel"><div class="eyebrow">FOREST HIGHWAY</div><h1>FOREST<span>RIDER.</span></h1><p>Ride through traffic. Find the gap.</p><button id="startBtn" aria-label="Start ride" title="Start ride" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg></button><p class="hint">Slide to steer on phones · Arrow keys / A D · Space to boost · S to brake</p></div></div>
+  <div id="rotate" class="overlay hidden"><div class="panel rotate"><div class="phone">▯</div><h2>Rotate your phone</h2><p>Turn to landscape for the full riding view.</p><button id="rotateBtn" aria-label="Try landscape" title="Try landscape" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="5" width="8" height="14" rx="1" transform="rotate(-35 12 12)"/><path d="M4 10a8 8 0 0 1 9-7m-4 0 4 0-1 4m8 7a8 8 0 0 1-9 7m4 0h-4l1-4"/></svg></button><button id="portraitBtn" aria-label="Play in portrait" title="Play in portrait" class="secondary"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></button></div></div>
+  <div id="pauseMenu" class="overlay game-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <section class="menu-card">
+      <div class="eyebrow">FOREST RIDER / FOREST HIGHWAY</div>
+      <h2 id="pauseTitle">Ride paused<span>.</span></h2>
+      <div class="pause-summary"><div><span>Distance</span><strong id="pauseDistance">0.00 km</strong></div><div><span>Duration</span><strong id="pauseTime">00:00</strong></div></div>
+      <button class="menu-action primary-action" id="resume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg><span>RESUME</span></button>
+      <button class="menu-action danger-action" id="exitGame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 3H4v18h7m2-9h9m-4-4 4 4-4 4"/></svg><span>EXIT GAME</span></button>
+    </section>
+  </div>
+  <div id="exitConfirm" class="overlay game-dialog confirmation hidden" role="alertdialog" aria-modal="true" aria-labelledby="exitTitle" aria-describedby="exitDescription">
+    <section class="menu-card">
+      <div class="eyebrow">EXIT RIDE</div><h2 id="exitTitle">Are you sure you want to exit the game?</h2>
+      <p id="exitDescription">Your current ride will end. Previous records and earned rewards will be kept.</p>
+      <div class="dialog-actions"><button class="menu-action danger-action" id="exitYes"><span>YES</span></button><button class="menu-action primary-action" id="exitNo"><span>NO</span></button></div>
+    </section>
+  </div>
+  <div id="result" class="overlay game-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <section class="results-card">
+      <div class="results-lead">
+        <div class="eyebrow">POST-RIDE RESULTS</div>
+        <div id="resultLabel" class="result-status">DEFEAT</div>
+        <h2 id="resultTitle">Ride ended<span>.</span></h2>
+        <div id="resultText" class="result-reason">Collision</div>
+        <div class="score-label">FINAL SCORE</div><strong id="finalScore" class="score-number">0</strong>
+        <div class="reward"><span class="reward-mark">✦</span><div><strong id="earnedReward">+0 XP</strong><small id="totalReward">0 XP total</small></div></div>
+      </div>
+      <div class="results-detail">
+        <div class="stats-grid">
+          <div><span>Distance</span><strong id="statDistance">0.00 km</strong></div>
+          <div><span>Vehicles passed</span><strong id="statPassed">0</strong></div>
+          <div><span>Ride duration</span><strong id="statDuration">00:00</strong></div>
+          <div><span>Top speed</span><strong id="statSpeed">0 km/h</strong></div>
+          <div><span>Nitro used</span><strong id="statNitro">0.0 s</strong></div>
+          <div><span>Personal best</span><strong id="statBest">0.00 km</strong></div>
+        </div>
+        <div class="highlight" id="resultHighlight">Best distance</div>
+        <div class="dialog-actions"><button class="menu-action primary-action" id="retry" aria-label="Ride again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12a8 8 0 1 1 3 6m-3-6V5m0 7h7"/></svg><span>RIDE AGAIN</span></button><button class="menu-action subtle-action" id="resultHome" aria-label="Main menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3z"/></svg><span>MENU</span></button></div>
+      </div>
+    </section>
+  </div>
+  <div id="count" class="hidden" aria-live="off"></div><div id="notice" role="status"></div>
+</main>
+<script src="music.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
