@@ -100,25 +100,69 @@ try{totalXP=Math.max(0,Number(localStorage.getItem("roadline-xp"))||0)}catch{}
 let W=0,H=0,ratio=1,playerX=0,steer=0,speed=0,travel=0,nitro=100,traffic=[],mode='menu',last=0,countEnd=0,best=0,keys={},drag=null,boostHeld=false,brakeHeld=false,allowPortrait=false,pending=false,spawn=0,passed=0,crash=0;
 try{best=Number(localStorage.getItem('roadline-best')||0)}catch{}
 const lanes=[-4,0,4],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+// Screen-relative motion steering. Sensor values stay on the device.
+let tiltAuthorized=false,tiltState='off',tiltChoice='auto',tiltZero=null,tiltValue=0,tiltAngle=null,tiltTimer=0,tiltRequest=0;
+const tiltButton=$('tilt'),recenterButton=$('recenter');
+function screenAngle(){const a=screen.orientation?.angle??window.orientation??(innerWidth>innerHeight?90:0);return ((Number(a)%360)+360)%360;}
+function screenRoll(beta,gamma,angle){
+  const b=beta*Math.PI/180,g=gamma*Math.PI/180,a=angle*Math.PI/180;
+  // Gravity projected onto the screen's rightward axis, including both landscape directions.
+  const x=Math.cos(b)*Math.sin(g),y=Math.sin(b);
+  return Math.asin(clamp(x*Math.cos(a)+y*Math.sin(a),-1,1))*180/Math.PI;
+}
+function tiltNotice(message){$('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').textContent='',3500);}
+function tiltUI(){const active=tiltState==='active',waiting=tiltState==='waiting';
+  tiltButton.setAttribute('aria-pressed',String(active||waiting));
+  const label=active?'Disable tilt steering':waiting?'Cancel tilt steering':'Enable tilt steering';
+  tiltButton.setAttribute('aria-label',label);tiltButton.title=label;
+  recenterButton.classList.toggle('hidden',!active);
+}
+function calibrateTilt(){tiltZero=null;tiltAngle=null;tiltValue=0;}
+function stopTilt(message){tiltRequest++;clearTimeout(tiltTimer);tiltState='off';tiltAuthorized=false;calibrateTilt();tiltUI();if(message)tiltNotice(message);}
+async function enableTilt(){
+  if(tiltState!=='off')return;
+  const api=window.DeviceOrientationEvent;
+  if(!api||!window.isSecureContext){stopTilt('Motion sensors unavailable · use swipe or arrows');return;}
+  const request=++tiltRequest;tiltState='waiting';calibrateTilt();tiltUI();
+  try{if(typeof api.requestPermission==='function'&&(await api.requestPermission())!=='granted')throw Error('permission denied');}
+  catch{if(request===tiltRequest)stopTilt('Motion permission not granted · use swipe or arrows');return;}
+  if(request!==tiltRequest)return;
+  tiltAuthorized=true;
+  if(tiltState==='waiting')tiltTimer=setTimeout(()=>{if(tiltState==='waiting')stopTilt('No motion signal · use swipe or arrows');},3500);
+}
+function readTilt(event){
+  if(!tiltAuthorized||tiltState==='off'||document.hidden||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
+  const angle=screenAngle(),roll=screenRoll(event.beta,event.gamma,angle);
+  if(tiltState==='waiting'){clearTimeout(tiltTimer);tiltState='active';tiltUI();tiltNotice('Tilt steering on · hold phone level');}
+  if(tiltZero===null||angle!==tiltAngle){tiltZero=roll;tiltAngle=angle;tiltValue=0;return;}
+  const delta=roll-tiltZero,mag=Math.max(0,Math.abs(delta)-3);
+  tiltValue=Math.sign(delta)*clamp(mag/22,0,1);
+}
+addEventListener('deviceorientation',readTilt);
+addEventListener('orientationchange',calibrateTilt);
+if(screen.orientation?.addEventListener)screen.orientation.addEventListener('change',calibrateTilt);
+tiltButton.onclick=()=>{if(tiltState!=='off'){tiltChoice='touch';stopTilt('Swipe steering on');}else{tiltChoice='tilt';enableTilt();}};
+recenterButton.onclick=()=>{calibrateTilt();tiltNotice('Hold your phone in the neutral position');};
+function tiltIntent(){return tiltState==='active'?tiltValue:0;}
 function resize(){ratio=Math.min(devicePixelRatio||1,quality?1.5:1.0)*resolutionScale;renderDirty=true;W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);cockpit.width=canvas.width;cockpit.height=canvas.height;gl.viewport(0,0,canvas.width,canvas.height);setupReflect();prevFrame.width=Math.max(1,Math.floor(W*.45));prevFrame.height=Math.max(1,Math.floor(H*.45));prevValid=false;c.setTransform(ratio,0,0,ratio,0,0);if(pending&&(!portrait()||allowPortrait))begin();}
 function portrait(){return matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth;}
 function reset(){playerX=0;steer=0;speed=72;travel=0;nitro=100;passed=0;spawn=0;crash=0;rideTime=0;topSpeed=72;boostTime=0;crashTime=0;renderDirty=true;traffic=[{x:-4,z:22,type:3,v:16},{x:4,z:40,type:0,v:20},{x:0,z:85,type:4,v:23},{x:-4,z:116,type:2,v:24},{x:4,z:150,type:5,v:22}];}
-function begin(){pending=false;$('rotate').classList.add('hidden');$('start').classList.add('hidden');$('result').classList.add('hidden');reset();mode='count';lastCue=0;setState();countEnd=performance.now()+2700;$('count').classList.remove('hidden');}
+function begin(){calibrateTilt();pending=false;$('rotate').classList.add('hidden');$('start').classList.add('hidden');$('result').classList.add('hidden');reset();mode='count';lastCue=0;setState();countEnd=performance.now()+2700;$('count').classList.remove('hidden');}
 async function landscape(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch{}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch{}}
-async function requestStart(){if(pending)return;initAudio();say('Ready');pending=true;$('start').classList.add('hidden');$('result').classList.add('hidden');if(portrait()){$('rotate').classList.remove('hidden');await landscape();if(!portrait()&&pending)begin();}else{begin();landscape();}}
+async function requestStart(){if(pending)return;if(tiltChoice==='auto'&&matchMedia('(pointer:coarse)').matches)enableTilt();else if(tiltChoice==='tilt')enableTilt();initAudio();say('Ready');pending=true;$('start').classList.add('hidden');$('result').classList.add('hidden');if(portrait()){$('rotate').classList.remove('hidden');await landscape();if(!portrait()&&pending)begin();}else{begin();landscape();}}
 $('startBtn').onclick=requestStart;$('retry').onclick=requestStart;
 $('rotateBtn').onclick=async()=>{await landscape();if(!portrait()&&pending)begin();};$('portraitBtn').onclick=()=>{allowPortrait=true;begin();};$('fullscreen').onclick=async()=>{if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}}else await landscape();};
 function setState(){ $('game').dataset.state=mode;renderDirty=true; }
 function formatTime(t){const sec=Math.floor(Math.max(0,t));return Math.floor(sec/60).toString().padStart(2,'0')+':'+(sec%60).toString().padStart(2,'0');}
 function pauseRide(){if(mode!=='play'&&mode!=='count')return;pauseFrom=mode;if(mode==='count')countRemaining=Math.max(0,countEnd-performance.now());mode='paused';setState();release();$('count').classList.add('hidden');$('pauseDistance').textContent=(travel/1000).toFixed(2)+' km';$('pauseTime').textContent=formatTime(rideTime);$('pauseMenu').classList.remove('hidden');$('resume').focus({preventScroll:true});if('speechSynthesis' in window)speechSynthesis.cancel();}
-function resumeRide(){if(mode!=='paused'&&mode!=='confirm')return;$('pauseMenu').classList.add('hidden');$('exitConfirm').classList.add('hidden');initAudio();mode=pauseFrom;setState();if(mode==='count'){countEnd=performance.now()+countRemaining;$('count').classList.remove('hidden');}else say('Ride on');$('pause').focus({preventScroll:true});}
+function resumeRide(){if(mode!=='paused'&&mode!=='confirm')return;$('pauseMenu').classList.add('hidden');$('exitConfirm').classList.add('hidden');initAudio();calibrateTilt();mode=pauseFrom;setState();if(mode==='count'){countEnd=performance.now()+countRemaining;$('count').classList.remove('hidden');}else say('Ride on');$('pause').focus({preventScroll:true});}
 function showExit(){if(mode!=='paused')return;mode='confirm';setState();$('pauseMenu').classList.add('hidden');$('exitConfirm').classList.remove('hidden');$('exitNo').focus({preventScroll:true});}
 function home(){pending=false;mode='menu';setState();release();reset();for(const id of ['pauseMenu','exitConfirm','result','rotate','count'])$(id).classList.add('hidden');$('start').classList.remove('hidden');if('speechSynthesis' in window)speechSynthesis.cancel();$('startBtn').focus({preventScroll:true});}
 $('pause').onclick=()=>{if(mode==='paused')resumeRide();else pauseRide();};
 $('resume').onclick=resumeRide;$('exitGame').onclick=showExit;$('exitYes').onclick=home;$('exitNo').onclick=resumeRide;$('resultHome').onclick=home;
 addEventListener('resize',resize);addEventListener('orientationchange',resize);
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='p'&&!e.repeat){e.preventDefault();if(mode==='paused')resumeRide();else pauseRide();return;}if(e.key==='Escape'&&mode==='confirm'){e.preventDefault();resumeRide();return;}if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','a','d','s'].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function release(){drag=null;keys={};boostHeld=false;brakeHeld=false;}
+function release(){calibrateTilt();drag=null;keys={};boostHeld=false;brakeHeld=false;}
 addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden){release();if(mode==='play'||mode==='count')pauseRide();}});
 canvas.addEventListener('pointerdown',e=>{if(mode!=='play')return;drag={id:e.pointerId,x:e.clientX,base:playerX,target:playerX};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id)drag.target=clamp(drag.base+(e.clientX-drag.x)*12/Math.max(W*.65,240),-5,5);});
@@ -128,7 +172,7 @@ hold('left',v=>keys.arrowleft=v);hold('right',v=>keys.arrowright=v);hold('boost'
 function end(){if(mode!=='play')return;mode='over';setState();crash=1;crashTime=performance.now();const km=travel/1000,record=km>best,score=Math.floor(travel)+passed*100,xp=Math.floor(score/10);if(record)best=km;totalXP+=xp;try{localStorage.setItem('roadline-best',best);localStorage.setItem('roadline-xp',totalXP)}catch{}
 $('resultLabel').textContent='DEFEAT';$('resultText').textContent='Collision · Endless highway';$('finalScore').textContent=score.toLocaleString();$('earnedReward').textContent='+'+xp.toLocaleString()+' XP';$('totalReward').textContent=totalXP.toLocaleString()+' XP total';$('statDistance').textContent=km.toFixed(2)+' km';$('statPassed').textContent=passed;$('statDuration').textContent=formatTime(rideTime);$('statSpeed').textContent=Math.round(topSpeed)+' km/h';$('statNitro').textContent=boostTime.toFixed(1)+' s';$('statBest').textContent=best.toFixed(2)+' km';$('resultHighlight').textContent=record?'✦ New personal best distance!':passed>0?'✦ '+passed+' successful overtakes':'✦ Top speed '+Math.round(topSpeed)+' km/h';say('Ride ended');crashSound();$('result').classList.remove('hidden');$('retry').focus({preventScroll:true});release();}
 function update(dt,t){if(mode==='count'){let n=Math.min(3,Math.ceil((countEnd-t)/900));$('count').textContent=n>0?n:'GO';if(n!==lastCue&&n>0){lastCue=n;say(String(n));}if(t>=countEnd){mode='play';setState();$('count').classList.add('hidden');say('Go!');}return;}if(mode!=='play')return;
-const dir=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),intent=drag?clamp((drag.target-playerX)*3,-1,1):dir;steer+=(intent-steer)*Math.min(1,dt*9);playerX=clamp(playerX+steer*dt*(4.8+speed*.012),-5.0,5.0);
+const dir=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),intent=drag?clamp((drag.target-playerX)*3,-1,1):dir||tiltIntent();steer+=(intent-steer)*Math.min(1,dt*9);playerX=clamp(playerX+steer*dt*(4.8+speed*.012),-5.0,5.0);
 const boost=(keys[' ']||boostHeld)&&nitro>0,brake=keys.s||keys.arrowdown||brakeHeld;nitro=clamp(nitro+dt*(boost?-22:4),0,100);const target=brake?42:boost?175:118;speed+=(target-speed)*Math.min(1,dt*(brake?2.6:.75));const delta=speed/3.6*dt;travel+=delta;rideTime+=dt;topSpeed=Math.max(topSpeed,speed);if(boost)boostTime+=dt;
 for(const car of traffic){const prev=car.z;car.z+=(car.v-speed/3.6)*dt;if(prev>0&&car.z<=0)passed++;const half=car.type===3?1.28:1;const len=car.type===3?4:2.4;if(Math.abs(car.z)<len+.7&&Math.abs(car.x-playerX)<half+.42){end();return;}}
 traffic=traffic.filter(o=>o.z>-35);spawn-=dt;if(spawn<=0){spawn=2.0+Math.random()*1.6;const x=lanes[Math.floor(Math.random()*3)];if(!traffic.some(o=>o.x===x&&o.z>100))traffic.push({x,z:165,type:Math.floor(Math.random()*paints.length),v:13+Math.random()*13});}}
