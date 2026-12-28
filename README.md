@@ -47,3 +47,10 @@ Graphics use procedural assets and approximated lighting; performance varies by 
 ## Author
 
 Govind Upadhyay
+
+### Visual overhaul
+
+- Original AI-generated motorcycle cockpit artwork, with live instrument cluster and animated rear-view mirrors.
+- Cached detailed pine, vehicle, sky and asphalt sprites for the Canvas compatibility renderer.
+- Perspective-mapped road surface, continuous barriers, stronger headlights and night atmosphere.
+- Fixed-step simulation and adaptive resolution scaling, plus a redesigned live score, gear and tachometer HUD.
