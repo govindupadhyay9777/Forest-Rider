@@ -13,7 +13,7 @@ Forest Rider is an original first-person motorcycle racing game set on an endles
 - Day/night mode, headlights, emissive lights, procedural PBR textures and road reflections
 - Atmospheric haze, particle effects, contact shadows and speed-dependent motion trails
 - Original racing music, synthesized engine sound and browser voice announcements
-- Mobile slide-to-steer and touch controls, fullscreen and landscape orientation request
+- Mobile motion-sensor tilt steering, slide-to-steer and touch controls, fullscreen and landscape orientation request
 - High and performance graphics settings; Canvas fallback for browsers without WebGL
 - Pause, resume, exit confirmation, animated results, earned XP and local records
 
@@ -21,10 +21,12 @@ Forest Rider is an original first-person motorcycle racing game set on an endles
 
 | Action | Desktop | Mobile |
 | --- | --- | --- |
-| Steer | Left/right arrows or A/D | Slide or arrow buttons |
+| Steer | Left/right arrows or A/D | Tilt phone left/right, slide, or arrow buttons |
 | Brake | S or down arrow | Brake icon |
 | Nitro | Space | Lightning icon |
 | Pause | P / pause icon | Pause icon |
+
+On a phone, tilt steering is attempted automatically when starting a ride. Allow motion access if prompted, and hold the phone centered during the countdown. Tap the rotating-phone icon to switch tilt steering on/off; tap the crosshair icon to recalibrate. Swipe and arrows remain usable even while tilt is enabled. Motion sensors require HTTPS and a compatible browser.
 
 Tap the moon/sun icon to change time of day, the cube to switch graphics quality, and the speaker to mute audio.
 
