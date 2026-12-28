@@ -10,7 +10,7 @@ Forest Rider is an original first-person motorcycle racing game set on an endles
 
 - First-person motorcycle cockpit, working speedometer and mirrors
 - Procedural WebGL highway, traffic, detailed vehicles and GPU-instanced scenery
-- Day/night mode, headlights, emissive lights, procedural PBR textures and road reflections
+- Day/night mode with 3D roadside streetlights, motorcycle headlight, moving car headlights and red taillights, emissive lights, procedural PBR textures and road reflections
 - Atmospheric haze, particle effects, contact shadows and speed-dependent motion trails
 - Original racing music, synthesized engine sound and browser voice announcements
 - Mobile motion-sensor tilt steering, slide-to-steer and touch controls, fullscreen and landscape orientation request
