@@ -102,3 +102,17 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
 @media(max-height:440px) and (orientation:landscape){.garage-view-options,.design-options{gap:3px;margin-bottom:5px}.garage-view-options button,.design-options button{min-height:25px;font-size:10px;padding:3px}.garage-panel .paint-label{margin-bottom:4px}.garage-panel .bike-stats{margin-bottom:4px}}
 @media(max-width:520px) and (orientation:portrait){.garage-view-options,.design-options{gap:4px;margin-bottom:6px}.design-options{grid-template-columns:repeat(4,minmax(0,1fr))}.garage-view-options button,.design-options button{min-height:30px;padding:3px;font-size:10px}.garage-panel{max-height:57dvh}.garage-overlay{padding:8px}}
 #game[data-state=garage]{touch-action:pan-y}
+
+/* Atmospheric sky behind the transparent 3D scene; garage keeps its studio backdrop. */
+#game:not([data-state=garage]) #world:not(.night),
+#game:not([data-state=garage]) #world {
+ background-image: var(--forest-sky, linear-gradient(#506b83,#b8b2a5));
+ background-size: 100% 60%;
+ background-position: center top;
+ background-repeat: no-repeat;
+ background-color: #819087;
+}
+#game:not([data-state=garage]) #world.night {
+ background-image: var(--forest-sky,linear-gradient(#061426,#24394e));
+ background-color: #142538;
+}
