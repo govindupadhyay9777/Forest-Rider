@@ -70,3 +70,7 @@ This is a browser-scale procedural game, not a photorealistic PC simulation. The
 ### Classic cockpit customization
 
 The previous first-person cockpit is restored. Choose from paint colours and Factory, Racing, Carbon or Two-tone fuel-tank finishes in Garage. Choices persist independently for each bike. The rider-view preview shows the exact in-game skin; the 3D model preview shows the exterior and selected paint. The extra finish styles are cockpit-only.
+
+### Scenic cockpit and night rendering
+
+The original cockpit now uses a fixed 3:2 aspect ratio and viewport-aware scaling rather than stretching across ultrawide screens. Soft sleeve edges, animated mirror lane markings, irregular instanced pine branches, detailed truck cargo doors, multi-scale asphalt texture and softer night halos improve visual consistency. The existing controls, route, garage and collision rules are unchanged.
