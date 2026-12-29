@@ -116,3 +116,92 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
  background-image: var(--forest-sky,linear-gradient(#061426,#24394e));
  background-color: #142538;
 }
+
+/* Forest Rider main menu: editorial racing artwork, original crest and responsive controls. */
+#start:not(.hidden){
+ display:flex;align-items:center;justify-content:flex-start;
+ padding:clamp(22px,5.8vw,100px);overflow:hidden;isolation:isolate;
+ background:#12231d;
+}
+#start .menu-art{position:absolute;inset:0;z-index:-2;background: url("menu-hero.webp") 64% center/cover no-repeat, radial-gradient(ellipse at 80% 20%,#7c7153,#17382c 60%,#091713);animation:menuReveal .8s ease-out both}
+#start .menu-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,18,15,.97) 0%,rgba(7,18,15,.89) 24%,rgba(7,18,15,.54) 43%,rgba(7,18,15,.06) 70%),linear-gradient(0deg,#07110ec9,transparent 28%,transparent 80%,#07110e66)}
+#start.menu-night .menu-art{filter:brightness(.6) saturate(.74) hue-rotate(12deg)}
+@keyframes menuReveal{from{opacity:.35;transform:scale(1.025)}to{opacity:1;transform:scale(1)}}
+#start .panel{display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,470px);max-width:470px;gap:clamp(18px,3vh,32px);padding:0;margin:0;position:relative}
+#start .brand-lockup{display:flex;align-items:center;gap:clamp(12px,1.5vw,24px)}
+#start .brand-crest{width:clamp(66px,8vw,112px);height:auto;flex:none;filter:drop-shadow(0 8px 18px #0008)}
+#start .panel h1{font-family:Arial,Helvetica,sans-serif;font-size:clamp(54px,6.3vw,105px);line-height:.81;font-weight:1000;font-style:normal;letter-spacing:-.075em;margin:0;color:#f4f6ec;text-shadow:0 6px 26px #0007}
+#start .panel h1 span{display:block;margin:.13em 0 0;color:#b9ef75;font-style:italic;letter-spacing:-.07em}
+#start .route-detail{display:flex;align-items:center;gap:9px;margin:22px 0 0;font-size:13px;font-weight:700;color:#d3e1d5;letter-spacing:.015em}
+#start .route-detail svg{width:23px;height:23px;color:#b9ef75}
+#start .route-detail i{width:4px;height:4px;background:#9bb29f;border-radius:50%}
+#start .start-controls{max-width:410px;width:100%;padding-top:20px;border-top:1px solid #d8f5df34}
+#start .start-actions{display:grid;grid-template-columns:1.45fr 1fr;gap:10px}
+#start #startBtn,#start #garageBtn{width:100%;height:62px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:7px;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;transition:background .18s,transform .18s,box-shadow .18s}
+#start #startBtn{color:#122419;background:#b9ef75;border:1px solid #d7ffad;box-shadow:0 9px 30px #759e3530}
+#start #startBtn svg{width:26px;height:26px}
+#start #garageBtn{color:#eef4e9;background:#20332bd9;border:1px solid #a4c4aa66}
+#start #garageBtn:hover{background:#344c3e}
+#start #startBtn:active,#start #garageBtn:active{transform:scale(.97)}
+#start .menu-bike{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 0 17px;font-size:12px;color:#b7c9b8}
+#start .menu-bike strong{color:#f3f7ee;font-size:15px;text-align:right}
+#start .control-selector{width:100%;max-width:none;margin:0}
+#start .control-label{color:#a8c1ad;font-size:10px;letter-spacing:.12em}
+#start .control-options{gap:9px}
+#start .control-option{border-radius:7px;min-height:49px;background:#16271fca;border:1px solid #90ac9a53;text-transform:none}
+#start .control-option[aria-pressed=true]{border-color:#b9ef75;background:#34492be6;color:#c5f78e;box-shadow:none}
+#start .control-status{color:#b3c5b7;font-size:11px;min-height:16px}
+#start .panel .key-hint{color:#93ac99!important;font-size:11px!important;margin:9px 0 0!important;max-width:none}
+#start .menu-footer{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:clamp(22px,5.8vw,100px);right:clamp(22px,5.8vw,100px);display:flex;justify-content:space-between;color:#c9ddc6;font-size:10px;letter-spacing:.15em;font-weight:800;pointer-events:none}
+#game[data-state=menu] .top-actions{top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));z-index:6}
+#game[data-state=menu] .top-actions button{background:#10221dd9;border-color:#b1c6b37a;box-shadow:0 3px 12px #0002}
+#game[data-state=menu] .top-actions button[aria-pressed=true]{color:#c5f78e;border-color:#b9ef75}
+@media (max-width:760px) and (orientation:portrait){
+ #start:not(.hidden){align-items:flex-end;justify-content:center;padding:0 24px max(36px,calc(env(safe-area-inset-bottom) + 26px))}
+ #start .menu-art{background-position:68% top;background-size:auto 67%,cover}
+ #start .menu-art::after{background:linear-gradient(0deg,#071711 0%,#071711 30%,#071711df 45%,#07171125 68%,#07171113 85%,#07171160 100%)}
+ #start .panel{max-width:460px;gap:13px}
+ #start .brand-lockup{gap:12px}
+ #start .brand-crest{width:63px}
+ #start .panel h1{font-size:clamp(43px,12vw,64px)}
+ #start .panel h1 span{display:inline;margin:0 0 0 .12em}
+ #start .route-detail{margin-top:10px;font-size:12px}
+ #start .start-controls{padding-top:12px}
+ #start #startBtn,#start #garageBtn{height:52px;font-size:12px}
+ #start .menu-bike{padding:10px 0 12px}
+ #start .control-option{min-height:43px}
+ #start .menu-footer{left:24px;right:24px;bottom:max(10px,env(safe-area-inset-bottom));font-size:9px}
+ #start .key-hint{display:none}
+}
+@media (max-width:400px) and (orientation:portrait){
+ #start .brand-crest{width:54px}
+ #start .panel h1{font-size:clamp(34px,10.5vw,43px)}
+ #start:not(.hidden){padding-left:17px;padding-right:17px}
+}
+@media (max-height:520px) and (orientation:landscape){
+ #start:not(.hidden){padding:22px 5vw 18px}
+ #start .menu-art{background-position:68% center}
+ #start .panel{width:min(100%,430px);gap:12px;max-width:430px}
+ #start .brand-crest{width:clamp(45px,11vh,70px)}
+ #start .panel h1{font-size:clamp(38px,10vh,58px)}
+ #start .panel h1 span{display:inline;margin:0 0 0 .13em}
+ #start .route-detail{margin-top:8px;font-size:11px}
+ #start .route-detail svg{width:18px;height:18px}
+ #start .start-controls{padding-top:10px;max-width:355px}
+ #start #startBtn,#start #garageBtn{height:44px;font-size:11px}
+ #start .menu-bike{padding:8px 0 9px}
+ #start .control-option{min-height:36px;padding:4px;font-size:11px}
+ #start .control-status{margin-top:4px;min-height:12px;font-size:10px}
+ #start .menu-footer{bottom:8px;left:5vw;right:5vw;font-size:9px}
+ #start .key-hint{display:none}
+}
+@media (max-height:320px) and (orientation:landscape){
+ #start .panel{gap:7px}
+ #start .brand-crest{width:40px}
+ #start .panel h1{font-size:34px}
+ #start .menu-bike{padding:5px 0}
+ #start .start-controls{padding-top:7px}
+ #start #startBtn,#start #garageBtn{height:37px}
+ #start .menu-footer{display:none}
+}
+@media(prefers-reduced-motion:reduce){#start .menu-art,#start .panel{animation:none}}

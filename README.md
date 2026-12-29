@@ -1,5 +1,7 @@
 # Forest Rider 🏍️
 
+![Forest Rider logo](logo.png)
+
 Forest Rider is an original first-person motorcycle racing game set on an seamlessly repeating Alpine Loop mountain highway. Dodge traffic, use nitro, and try to beat your personal best.
 
 ## 🎮 Live game
@@ -7,6 +9,8 @@ Forest Rider is an original first-person motorcycle racing game set on an seamle
 **[Play Forest Rider on Vercel](https://neon-rider-livid.vercel.app/)**
 
 ## Features
+
+- Original mountain-road logo and cinematic motorcycle start screen with responsive controller selection, ride and garage actions
 
 - Eight original procedural 3D motorcycles with selectable paint, rotating garage preview, articulated wheels and handlebars, plus a first-person cockpit camera and speedometer
 - Procedural WebGL highway, traffic, detailed vehicles and GPU-instanced scenery
