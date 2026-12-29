@@ -205,3 +205,25 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
  #start .menu-footer{display:none}
 }
 @media(prefers-reduced-motion:reduce){#start .menu-art,#start .panel{animation:none}}
+
+/* Full bike garage: responsive, dedicated inspection surface. */
+#game[data-state=garage] #world{background:radial-gradient(ellipse at 68% 53%,#546761,#263735 38%,#101c1e 83%)}
+#game[data-state=garage] #world{touch-action:none;cursor:grab}
+#game[data-state=garage] #world:active{cursor:grabbing}
+.garage-stage{position:absolute;pointer-events:none;z-index:0;color:#eaf2e8;overflow:hidden}
+.garage-stage-top,.garage-stage-bottom{position:absolute;left:clamp(12px,2vw,28px);right:clamp(12px,2vw,28px);display:flex;align-items:center;gap:10px;justify-content:space-between}
+.garage-stage-top{top:max(12px,env(safe-area-inset-top));height:34px}
+.garage-stage-top>div{display:flex;align-items:center;gap:12px;min-width:0}
+.garage-stage-top span{font-size:10px;color:#a4b9aa;font-weight:800;letter-spacing:.14em;white-space:nowrap}
+.garage-stage-top strong{font-size:clamp(12px,1.7vw,19px);color:#f2f6ed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.garage-stage-button{pointer-events:auto;width:38px;height:38px;color:#e4f4e6;background:#152624eb;border:1px solid #a7c2b56a;border-radius:9px;touch-action:manipulation;flex:none}
+.garage-stage-button[aria-pressed=true]{color:#b9f962;border-color:#b9f962aa;background:#263b28}
+.garage-stage-button svg{width:21px;height:21px}
+.garage-stage-bottom{bottom:max(12px,env(safe-area-inset-bottom));justify-content:center;font-size:11px;font-weight:700;color:#b6c9ba}
+#garage[data-view=cockpit] .garage-stage-bottom,#garage[data-view=cockpit] #garageExpand{display:none}
+#garage[data-focus=true] .garage-panel{display:none}
+#garage[data-focus=true] .garage-stage-top{left:clamp(18px,4vw,64px);right:clamp(18px,4vw,64px)}
+#garage[data-focus=true] .garage-stage-top strong{font-size:clamp(17px,3vw,30px)}
+#garage .garage-panel{position:relative;z-index:1}
+@media(max-width:520px) and (orientation:portrait){.garage-stage-top{top:5px}.garage-stage-top>div{gap:6px}.garage-stage-top span{font-size:8px}.garage-stage-button{width:33px;height:33px}.garage-stage-bottom{bottom:4px;font-size:10px}}
+@media(max-height:440px) and (orientation:landscape){.garage-stage-top{top:6px}.garage-stage-bottom{bottom:5px}.garage-stage-button{width:31px;height:31px}.garage-stage-button svg{width:17px;height:17px}}
