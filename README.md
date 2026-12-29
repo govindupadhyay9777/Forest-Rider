@@ -13,7 +13,7 @@ Forest Rider is an original first-person motorcycle racing game set on an endles
 - Day/night mode with 3D roadside streetlights, motorcycle headlight, moving car headlights and red taillights, emissive lights, procedural PBR textures and road reflections
 - Atmospheric haze, particle effects, contact shadows and speed-dependent motion trails
 - Original racing music, synthesized engine sound and browser voice announcements
-- Mobile motion-sensor tilt steering, slide-to-steer and touch controls, fullscreen and landscape orientation request
+- Selectable button/swipe or motion-sensor tilt steering, touchscreen controls, fullscreen and landscape orientation request
 - High and performance graphics settings; Canvas fallback for browsers without WebGL
 - Pause, resume, exit confirmation, animated results, earned XP and local records
 
@@ -26,7 +26,7 @@ Forest Rider is an original first-person motorcycle racing game set on an endles
 | Nitro | Space | Lightning icon |
 | Pause | P / pause icon | Pause icon |
 
-On a phone, tilt steering is attempted automatically when starting a ride. Allow motion access if prompted, and hold the phone centered during the countdown. Tap the rotating-phone icon to switch tilt steering on/off; tap the crosshair icon to recalibrate. Swipe and arrows remain usable even while tilt is enabled. Motion sensors require HTTPS and a compatible browser.
+Choose **Buttons** or **Phone rotation** on the start screen or in the pause menu. The preferred mode is saved locally. Buttons are the default and support swipe and keyboard steering too. Phone rotation hides the directional buttons once sensors are active; brake and nitro remain available. Allow motion access if prompted and hold the phone centered during the countdown. Tap the rotating-phone icon to switch modes, or the crosshair to recalibrate. If access is denied or motion data is unavailable, the game returns to button steering. Motion sensors require HTTPS and a compatible browser.
 
 Tap the moon/sun icon to change time of day, the cube to switch graphics quality, and the speaker to mute audio.
 
