@@ -229,17 +229,24 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
 #routeProgress{font-size:9px;color:#a9c9ba;font-variant-numeric:tabular-nums;margin-top:3px}
 @media(max-width:700px){#routeProgress{font-size:8px}}
 
-/* Photographic motorcycle showroom — full-bike views, never low-poly substitutes. */
-#game[data-state=garage] #world{background:radial-gradient(ellipse at 64% 40%,#344840,#1c2b28 52%,#101c1d 95%)}
-.garage-showroom{position:absolute;inset:50px 10px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none}
-#garage[data-view=rider] .garage-showroom{display:none}
-.showroom-photo-frame{display:grid;place-items:center;flex:1;min-height:0;width:100%}
-.showroom-photo{width:var(--photo-w,90%);height:var(--photo-h,auto);aspect-ratio:16/9;background-image:var(--sheet,url('showroom-1.webp'));background-position:var(--position,0% 0%);background-size:200% 200%;background-repeat:no-repeat;border:1px solid #e7eee344;border-radius:10px;box-shadow:0 13px 38px #0005;overflow:hidden}
-.showroom-thumbnails{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(45px,1fr);gap:6px;align-items:center;width:min(100%,960px);max-height:var(--thumb-h,72px);overflow-x:auto;scrollbar-width:thin;scrollbar-color:#94b37a #24352c;pointer-events:auto;touch-action:pan-x;padding:3px 3px 5px;flex:none}
-.showroom-thumb{display:block;min-width:45px;padding:2px;aspect-ratio:16/10;max-height:76px;border:1px solid #9dbaaa60;background:#1c3028;border-radius:7px;overflow:hidden;touch-action:manipulation;transition:border-color .15s,background .15s}
-.showroom-thumb .thumb-pic{display:block;width:100%;height:100%;border-radius:4px;background-image:var(--sheet);background-position:var(--position);background-size:200% 200%;background-repeat:no-repeat}
-.showroom-thumb[aria-pressed=true]{border:2px solid #b9ef75;background:#b9ef75}
-#garage .garage-view-options{margin-top:5px}
-#garage[data-focus=true] .garage-showroom{inset:58px 18px 12px}
-@media(max-width:520px) and (orientation:portrait){.garage-showroom{inset:36px 6px 4px;gap:4px}.showroom-photo{border-radius:7px}.showroom-thumbnails{gap:3px;grid-auto-columns:minmax(42px,1fr)}.showroom-thumb{min-width:42px;border-radius:5px}#garage[data-focus=true] .garage-showroom{inset:44px 6px 9px}}
-@media(max-height:440px) and (orientation:landscape){.garage-showroom{inset:39px 8px 6px;gap:5px}.showroom-thumbnails{gap:4px;max-height:45px}.showroom-thumb{max-height:42px}#garage[data-focus=true] .garage-showroom{inset:40px 10px 6px}}
+
+/* Two full-width showroom sheets, four interactive photographs per sheet. */
+#garage[data-view=showroom] :is(.garage-panel,.garage-stage),#garage[data-view=rider] #garageShowroom,.gallery-bike[hidden]{display:none}
+#garageShowroom{position:absolute;inset:0;pointer-events:auto;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr);background:#101b18;overflow:hidden}
+#garageShowroom:before{content:"";position:absolute;inset:-40px;z-index:-1;background:var(--backdrop) center/cover;filter:blur(24px) brightness(.35)}
+.collection-bar,.collection-nav{display:flex;align-items:center;gap:14px}
+.collection-bar{background:#0d1b18ef;border-bottom:1px solid #ffffff29;padding:max(8px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 8px max(18px,env(safe-area-inset-left))}
+.collection-bar h2{margin:0;font-size:clamp(16px,2vw,23px);letter-spacing:.1em;font-weight:900}
+.collection-nav{margin-left:auto;color:#c1f789;font-size:14px;font-weight:bold;font-variant-numeric:tabular-nums}
+.collection-bar button{background:#233630;color:#f3f7ee;border:1px solid #ffffff45;border-radius:8px;width:40px;height:40px;font-size:27px;line-height:1;padding:0}
+.collection-wall{min-height:0;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:3px;overflow:auto;touch-action:pan-y}
+.gallery-bike{position:relative;display:grid;place-items:center;min-width:0;min-height:0;border:0;padding:0;background:#101916;overflow:hidden;isolation:isolate;container-type:size;color:white;touch-action:manipulation}
+.gallery-photo,.gallery-bike:before{background-image:var(--sheet);background-position:var(--position);background-size:200% 200%;background-repeat:no-repeat}
+.gallery-bike:before{content:"";position:absolute;inset:-12px;filter:blur(14px) brightness(.58);z-index:-1}
+.gallery-photo{width:min(100cqw,177.78cqh);aspect-ratio:16/9;display:block}
+.gallery-bike strong{position:absolute;bottom:0;left:0;right:0;text-align:left;padding:clamp(16px,3vh,36px) 4% max(9px,env(safe-area-inset-bottom));font-size:clamp(14px,1.5vw,23px);letter-spacing:-.02em;text-shadow:0 2px 5px #000;background:linear-gradient(transparent,#08100ee0)}
+.gallery-bike[aria-pressed=true]:after{content:"✓";position:absolute;top:9px;left:10px;border-radius:50%;background:#b9ef75;color:#102014;width:26px;height:26px;display:grid;place-items:center;font-weight:900}
+.gallery-bike[aria-pressed=true] strong{color:#c7ff8e}
+.gallery-bike:focus-visible,.gallery-bike:hover{outline:3px solid #b9ef75;outline-offset:-3px;z-index:1}
+@media(orientation:portrait){.collection-wall{grid-template-columns:1fr;grid-template-rows:repeat(4,max(25%,51vw))}.gallery-bike strong{padding:20px 15px 8px}.collection-bar{gap:9px}.collection-nav{gap:8px}}
+@media(max-height:460px){.collection-bar{padding-block:4px}.collection-bar button{height:34px;width:36px}.gallery-bike strong{font-size:13px;padding:13px 12px 6px}.gallery-bike[aria-pressed=true]:after{width:20px;height:20px;font-size:12px}}

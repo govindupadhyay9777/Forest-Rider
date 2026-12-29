@@ -83,7 +83,7 @@ The original glove artwork stays attached to the handlebars. Missing outer forea
 
 ### Motorcycle showroom and rider view
 
-The garage opens in an original photographic showroom, with eight distinct factory motorcycle exterior photographs, thumbnail selection and an expand button. Switch to Rider view to see live custom paint and four cockpit finishes; selecting a paint or finish automatically opens Rider view. The factory exterior photographs are stills, not rotatable 3D models or live exterior repainting. The entire cockpit remains visible, including mirrors, handlebars, gloves and tank. Bike statistics and persistent selections are unchanged.
+The garage opens in an original photographic showroom, with eight distinct factory motorcycle exterior photographs, four selectable photos per page and an expandable rider preview. Select a bike to see live custom paint and four cockpit finishes; selecting a paint or finish automatically opens Rider view. The factory exterior photographs are stills, not rotatable 3D models or live exterior repainting. The entire cockpit remains visible, including mirrors, handlebars, gloves and tank. Bike statistics and persistent selections are unchanged.
 
 ### Alpine Loop 10.8 km map
 

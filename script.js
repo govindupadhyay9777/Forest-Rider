@@ -258,31 +258,39 @@ function loadBike(){rebuildCockpit();renderDirty=true;}
 function saveBike(){try{localStorage.setItem('forest-bike',String(selectedBike));localStorage.setItem('forest-paint-'+selectedBike,bikePaint);localStorage.setItem('forest-design-'+selectedBike,bikeDesign);}catch{}}
 function selectBike(i){selectedBike=(i+models.length)%models.length;try{bikePaint=localStorage.getItem('forest-paint-'+selectedBike)||'';bikeDesign=localStorage.getItem('forest-design-'+selectedBike)||'factory';}catch{bikePaint='';bikeDesign='factory';}saveBike();loadBike();garageUI();}
 function garageUI(){const m=selectedModel();$('bikeName').textContent=m.name;$('bikeType').textContent=m.type;$('bikeNumber').textContent=(selectedBike+1)+' / '+models.length;$('bikeTop').textContent=m.top+' km/h';$('bikeAccel').textContent=m.acc+'/100';$('bikeHandling').textContent=m.hand+'/100';$('bikeSelected').textContent=m.name;for(const b of document.querySelectorAll('[data-paint]'))b.setAttribute('aria-pressed',String(b.dataset.paint===chosenPaint()));for(const b of document.querySelectorAll('[data-design]'))b.setAttribute('aria-pressed',String(b.dataset.design===chosenDesign()));$('garagePreviewName').textContent=m.name;updateShowroom();garageStageUI();layoutGarage();}
-function openGarage(){if(mode!=='menu'&&mode!=='over')return;garageFrom=mode;garageFocus=false;garageView='showroom';mode='garage';setState();release();$('start').classList.add('hidden');$('result').classList.add('hidden');$('garage').classList.remove('hidden');garageUI();loadBike();}
+function openGarage(){if(mode!=='menu'&&mode!=='over')return;garageFrom=mode;garageFocus=false;garageView='showroom';collectionPage=Math.floor(selectedBike/4);mode='garage';setState();release();$('start').classList.add('hidden');$('result').classList.add('hidden');$('garage').classList.remove('hidden');garageUI();loadBike();}
 function closeGarage(){garageFocus=false;mode=garageFrom;setState();$('garage').classList.add('hidden');$(mode==='over'?'result':'start').classList.remove('hidden');renderDirty=true;}
 $('garageBtn').onclick=openGarage;$('resultGarage').onclick=openGarage;$('garageBack').onclick=closeGarage;$('garageUse').onclick=closeGarage;$('bikePrev').onclick=()=>selectBike(selectedBike-1);$('bikeNext').onclick=()=>selectBike(selectedBike+1);
 for(const b of document.querySelectorAll('[data-paint]'))b.onclick=()=>{bikePaint=b.dataset.paint;garageView='rider';saveBike();loadBike();garageUI();};
 for(const b of document.querySelectorAll('[data-design]'))b.onclick=()=>{bikeDesign=b.dataset.design;garageView='rider';saveBike();rebuildCockpit();garageUI();};
 // Showroom stills display the factory exterior; paint/design controls preview the live cockpit.
+let collectionPage=0;
 function updateShowroom(){
- const sheet=1+Math.floor(selectedBike/4),pos=(selectedBike%2)*100+'% '+(Math.floor(selectedBike%4/2)*100)+'%',photo=$('showroomPhoto');
- photo.style.setProperty('--sheet','url("showroom-'+sheet+'.webp")');photo.style.setProperty('--position',pos);
- photo.setAttribute('aria-label',selectedModel().name+' factory exterior in the showroom');
- for(const b of document.querySelectorAll('[data-bike-preview]'))b.setAttribute('aria-pressed',String(Number(b.dataset.bikePreview)===selectedBike));
+ const sheet=collectionPage+1;
+ $('garageShowroom').style.setProperty('--backdrop','url("showroom-'+sheet+'.webp")');
+ $('collectionPage').textContent=sheet+' / '+Math.ceil(models.length/4);
+ for(const b of document.querySelectorAll('[data-bike-preview]')){
+  const i=Number(b.dataset.bikePreview);
+  b.hidden=Math.floor(i/4)!==collectionPage;
+  b.setAttribute('aria-pressed',String(i===selectedBike));
+ }
 }
-function setGarageView(view){if(mode!=='garage')return;garageView=view;garageUI();renderDirty=true;}
+function changePage(d){const count=Math.ceil(models.length/4);collectionPage=(collectionPage+d+count)%count;updateShowroom();}
+$('collectionPrev').onclick=()=>changePage(-1);
+$('collectionNext').onclick=()=>changePage(1);
+$('collectionBack').onclick=closeGarage;
+function setGarageView(view){if(mode!=='garage')return;garageFocus=false;garageView=view;collectionPage=Math.floor(selectedBike/4);garageUI();renderDirty=true;}
 $('showroomMode').onclick=()=>setGarageView('showroom');$('riderMode').onclick=()=>setGarageView('rider');
-for(const b of document.querySelectorAll('[data-bike-preview]'))b.onclick=()=>{garageView='showroom';selectBike(Number(b.dataset.bikePreview));};
+for(const b of document.querySelectorAll('[data-bike-preview]'))b.onclick=()=>{garageView='rider';selectBike(Number(b.dataset.bikePreview));$('garageUse').focus({preventScroll:true});};
 // Fit the rider image, including both extended sleeves, in the available garage area.
 function layoutGarage(){
- if(mode!=='garage')return;
+ if(mode!=='garage'||garageView==='showroom')return;
  const overlay=$('garage'),stage=$('garageStage'),panel=overlay.querySelector?.('.garage-panel'),p=panel?.getBoundingClientRect?.();
  let x=0,y=0,w=W,h=H;
  if(!garageFocus){if(W>H){x=p?Math.max(0,p.right+10):W*.34;w=W-x;}else{h=p?Math.max(80,p.top-5):H*.43;}}
  garageLayout={x,y,w:Math.max(1,w),h:Math.max(1,h)};
  if(stage.style){stage.style.left=x+'px';stage.style.top=y+'px';stage.style.width=w+'px';stage.style.height=h+'px';
-  const pad=Math.min(24,w*.035),header=Math.min(56,h*.19),thumb=Math.min(87,Math.max(42,h*.16)),available=Math.max(1,h-header-thumb-18),pw=Math.max(1,Math.min(w-pad*2,available*16/9));
-  stage.style.setProperty('--photo-w',pw+'px');stage.style.setProperty('--photo-h',pw*9/16+'px');stage.style.setProperty('--thumb-h',thumb+'px');
+
  }
  renderDirty=true;
 }
@@ -372,7 +380,7 @@ function home(){pending=false;mode='menu';setState();release();reset();for(const
 $('pause').onclick=()=>{if(mode==='paused')resumeRide();else pauseRide();};
 $('resume').onclick=resumeRide;$('exitGame').onclick=showExit;$('exitYes').onclick=home;$('exitNo').onclick=resumeRide;$('resultHome').onclick=home;
 addEventListener('resize',resize);addEventListener('orientationchange',resize);
-addEventListener('keydown',e=>{if(mode==='garage'&&e.key==='Escape'){e.preventDefault();if(garageFocus)toggleGarageFocus();else closeGarage();return;}if(e.key.toLowerCase()==='p'&&!e.repeat){e.preventDefault();if(mode==='paused')resumeRide();else pauseRide();return;}if(e.key==='Escape'&&mode==='confirm'){e.preventDefault();resumeRide();return;}if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','a','d','s'].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('keydown',e=>{if(mode==='garage'&&e.key==='Escape'){e.preventDefault();if(garageFocus)toggleGarageFocus();else if(garageView==='rider')setGarageView('showroom');else closeGarage();return;}if(mode==='garage'){if(garageView==='showroom'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();changePage(e.key==='ArrowLeft'?-1:1);}return;}if(e.key.toLowerCase()==='p'&&!e.repeat){e.preventDefault();if(mode==='paused')resumeRide();else pauseRide();return;}if(e.key==='Escape'&&mode==='confirm'){e.preventDefault();resumeRide();return;}if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','a','d','s'].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function release(){calibrateTilt();drag=null;keys={};boostHeld=false;brakeHeld=false;}
 addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden){release();if(mode==='play'||mode==='count')pauseRide();}});
 canvas.addEventListener('pointerdown',e=>{if(mode!=='play'||(controlMode==='tilt'&&tiltState==='active'))return;drag={id:e.pointerId,x:e.clientX,base:playerX,target:playerX};canvas.setPointerCapture(e.pointerId);});
