@@ -65,7 +65,7 @@ Govind Upadhyay
 
 - Eight motorcycle models (sport, scrambler, café racer, roadster and cruiser). Each has distinct speed, acceleration and handling, locally saved selection and paint.
 - A continuous 10.8 km periodic radial mountain loop with varied elevation, two tunnels, a valley bridge, lakeside highway, rocky passes, highland meadow, scenic overlook, minimap and accumulating laps.
-- Hull-based swept collisions with road edges, traffic and cones. Crash screen offers Restart, Garage and Menu.
+- Hull-based swept collisions with road edges and traffic. Crash screen offers Restart, Garage and Menu.
 - The classic original cockpit artwork is used for gameplay on both renderers. Paint and four tank-design presets are applied to the original artwork, preserving its lighting and detail, with a full rider-view garage preview.
 - Black sports coupe and white multi-axle truck inspired by the references; no reference poster graphics, logos or photographs are embedded.
 
@@ -81,10 +81,14 @@ The original cockpit now uses a fixed 3:2 aspect ratio and viewport-aware scalin
 
 The original glove artwork stays attached to the handlebars. Missing outer forearm texture is continued from the source sleeves, and the cockpit is anchored below the viewport during lean to prevent gaps.
 
-### Full rider image garage
+### Motorcycle showroom and rider view
 
-The garage uses only the original photographic rider image, with the complete mirrors, handlebars, gloves and tank fitted into the available space. The expand icon hides the settings panel for a larger image; use the same icon or Escape to restore the controls. Bike selection, paint, cockpit designs and performance statistics remain available. The 3D exterior preview has been removed.
+The garage opens in an original photographic showroom, with eight distinct factory motorcycle exterior photographs, thumbnail selection and an expand button. Switch to Rider view to see live custom paint and four cockpit finishes; selecting a paint or finish automatically opens Rider view. The factory exterior photographs are stills, not rotatable 3D models or live exterior repainting. The entire cockpit remains visible, including mirrors, handlebars, gloves and tank. Bike statistics and persistent selections are unchanged.
 
 ### Alpine Loop 10.8 km map
 
 The closed route now has 90 reusable 120 m segments across twelve named regions, including the 480 m Granite Tunnel and 600 m Summit Tunnel. The expanded map adds varied terrain, guardrail reflectors, gravel shoulders, directional signs, rocks, forest density, bridge details and roadside fixtures. Tunnel interiors use segmented concrete lining, arches, service doors, ventilation grilles, cable conduits, reflective studs, portal frames and working warm ceiling lights in day and night mode. The minimap distinguishes tunnels and water-side sections. WebGL provides the detailed geometry; Canvas fallback approximates the tunnel surfaces and lighting.
+
+### Vehicle-only road hazards
+
+Standalone cones and obstacle collisions have been removed from both render paths and the simulation. Dynamic traffic (cars, vans and trucks) remains the only moving/placed road hazard; the existing road-edge collision boundary remains in place. Roadside scenery, tunnels, bridge details and the 10.8 km loop are unchanged.
