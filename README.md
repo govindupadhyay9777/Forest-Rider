@@ -80,3 +80,7 @@ The previous first-person cockpit is restored. Choose from paint colours and Fac
 The original cockpit now uses a fixed 3:2 aspect ratio and viewport-aware scaling rather than stretching across ultrawide screens. Opaque, extended sleeve contours, animated mirror lane markings, irregular instanced pine branches, detailed truck cargo doors, multi-scale asphalt texture and softer night halos improve visual consistency. The existing controls, route, garage and collision rules are unchanged.
 
 The original glove artwork stays attached to the handlebars. Missing outer forearm texture is continued from the source sleeves, and the cockpit is anchored below the viewport during lean to prevent gaps.
+
+### Full-bike garage preview
+
+The garage opens in full-bike 3D view. Inspect every motorcycle with automatic rotation or drag to orbit (left/right arrows on desktop). Use the expand icon to hide the setup panel for a larger preview; Escape or the restore icon returns to the garage. The camera fits the rotating mesh bounds and the available viewport, including portrait and landscape phone layouts. First-person Rider view remains available.
