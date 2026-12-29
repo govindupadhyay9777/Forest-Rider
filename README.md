@@ -73,4 +73,6 @@ The previous first-person cockpit is restored. Choose from paint colours and Fac
 
 ### Scenic cockpit and night rendering
 
-The original cockpit now uses a fixed 3:2 aspect ratio and viewport-aware scaling rather than stretching across ultrawide screens. Soft sleeve edges, animated mirror lane markings, irregular instanced pine branches, detailed truck cargo doors, multi-scale asphalt texture and softer night halos improve visual consistency. The existing controls, route, garage and collision rules are unchanged.
+The original cockpit now uses a fixed 3:2 aspect ratio and viewport-aware scaling rather than stretching across ultrawide screens. Opaque, extended sleeve contours, animated mirror lane markings, irregular instanced pine branches, detailed truck cargo doors, multi-scale asphalt texture and softer night halos improve visual consistency. The existing controls, route, garage and collision rules are unchanged.
+
+The original glove artwork stays attached to the handlebars. Missing outer forearm texture is continued from the source sleeves, and the cockpit is anchored below the viewport during lean to prevent gaps.
