@@ -62,7 +62,11 @@ Govind Upadhyay
 - Eight motorcycle models (sport, scrambler, café racer, roadster and cruiser). Each has distinct speed, acceleration and handling, locally saved selection and paint.
 - A continuous 2.16 km periodic radial mountain road with elevation, a tunnel, valley bridge, scenic zone, minimap and accumulating laps.
 - Hull-based swept collisions with road edges, traffic and cones. Crash screen offers Restart, Garage and Menu.
-- Procedural motorcycle models share a root with animated wheels, forks and suspension. The WebGL cockpit uses model geometry; the compatibility renderer retains the safer inset cockpit artwork and draws a software 3D garage preview.
+- Procedural motorcycle models share a root with animated wheels, forks and suspension. The classic original cockpit artwork is restored for gameplay on both renderers. Paint and four tank-design presets are applied to the original artwork, preserving its lighting and detail, with a live rider-view garage preview. The optional 3D garage view shows the exterior model.
 - Black sports coupe and white multi-axle truck inspired by the references; no reference poster graphics, logos or photographs are embedded.
 
 This is a browser-scale procedural game, not a photorealistic PC simulation. The route is one closed loop, not an open-world branching road network; bridge/tunnel geometry is WebGL-only. Lighting, mirror glass and reflections are approximations and actual mobile sensor/performance testing is device-dependent.
+
+### Classic cockpit customization
+
+The previous first-person cockpit is restored. Choose from paint colours and Factory, Racing, Carbon or Two-tone fuel-tank finishes in Garage. Choices persist independently for each bike. The rider-view preview shows the exact in-game skin; the 3D model preview shows the exterior and selected paint. The extra finish styles are cockpit-only.
