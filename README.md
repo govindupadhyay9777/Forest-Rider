@@ -1,6 +1,6 @@
 # Forest Rider 🏍️
 
-Forest Rider is an original first-person motorcycle racing game set on an endless forest highway. Dodge traffic, use nitro, and try to beat your personal best.
+Forest Rider is an original first-person motorcycle racing game set on an seamlessly repeating Alpine Loop mountain highway. Dodge traffic, use nitro, and try to beat your personal best.
 
 ## 🎮 Live game
 
@@ -8,13 +8,13 @@ Forest Rider is an original first-person motorcycle racing game set on an endles
 
 ## Features
 
-- First-person motorcycle cockpit, working speedometer and mirrors
+- Eight original procedural 3D motorcycles with selectable paint, rotating garage preview, articulated wheels and handlebars, plus a first-person cockpit camera and speedometer
 - Procedural WebGL highway, traffic, detailed vehicles and GPU-instanced scenery
 - Day/night mode with 3D roadside streetlights, motorcycle headlight, moving car headlights and red taillights, emissive lights, procedural PBR textures and road reflections
 - Atmospheric haze, particle effects, contact shadows and speed-dependent motion trails
 - Original racing music, synthesized engine sound and browser voice announcements
 - Selectable button/swipe or motion-sensor tilt steering, touchscreen controls, fullscreen and landscape orientation request
-- High and performance graphics settings; Canvas fallback for browsers without WebGL
+- Low, Medium and High graphics settings; Canvas fallback for browsers without WebGL
 - Pause, resume, exit confirmation, animated results, earned XP and local records
 
 ## Controls
@@ -56,3 +56,13 @@ Govind Upadhyay
 - Cached detailed pine, vehicle, sky and asphalt sprites for the Canvas compatibility renderer.
 - Perspective-mapped road surface, continuous barriers, stronger headlights and night atmosphere.
 - Fixed-step simulation and adaptive resolution scaling, plus a redesigned live score, gear and tachometer HUD.
+
+## Alpine Loop upgrade
+
+- Eight motorcycle models (sport, scrambler, café racer, roadster and cruiser). Each has distinct speed, acceleration and handling, locally saved selection and paint.
+- A continuous 2.16 km periodic radial mountain road with elevation, a tunnel, valley bridge, scenic zone, minimap and accumulating laps.
+- Hull-based swept collisions with road edges, traffic and cones. Crash screen offers Restart, Garage and Menu.
+- Procedural motorcycle models share a root with animated wheels, forks and suspension. The WebGL cockpit uses model geometry; the compatibility renderer retains the safer inset cockpit artwork and draws a software 3D garage preview.
+- Black sports coupe and white multi-axle truck inspired by the references; no reference poster graphics, logos or photographs are embedded.
+
+This is a browser-scale procedural game, not a photorealistic PC simulation. The route is one closed loop, not an open-world branching road network; bridge/tunnel geometry is WebGL-only. Lighting, mirror glass and reflections are approximations and actual mobile sensor/performance testing is device-dependent.
