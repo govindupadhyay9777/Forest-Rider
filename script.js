@@ -354,8 +354,20 @@ function mirror(x,y,side){c.save();c.translate(x,y);c.rotate(side*.07);c.fillSty
 const cockpitArt=new Image();let cockpitReady=false,paintedCockpit=null,paintKey='';
 function rebuildCockpit(){if(!cockpitReady)return;const paint=chosenPaint(),design=chosenDesign(),key=paint+'|'+design;if(key===paintKey&&paintedCockpit)return;
  const w=cockpitArt.naturalWidth||1152,h=cockpitArt.naturalHeight||768;const work=document.createElement('canvas');work.width=w;work.height=h;const g=work.getContext('2d',{willReadFrequently:true});if(!g)return;g.drawImage(cockpitArt,0,0,w,h);
- const feather=()=>{g.save();g.globalCompositeOperation='destination-out';for(const side of [-1,1]){const edge=side<0?0:w,inner=edge-side*w*.035,fade=g.createLinearGradient(edge,0,inner,0);fade.addColorStop(0,'#000');fade.addColorStop(1,'#0000');g.fillStyle=fade;g.fillRect(Math.min(edge,inner),h*.60,Math.abs(edge-inner),h*.40);}g.restore();};
- if(paint==='#174b33'&&design==='factory'){feather();paintedCockpit=work;paintKey=key;renderDirty=true;return;}
+ // The source sleeves reach the image edges. Continue their fabric along the
+ // original forearm direction instead of fading the cropped edges into the road.
+ const finish=()=>{const pad=Math.ceil(w*.085),extended=document.createElement('canvas');extended.width=w+pad*2;extended.height=h;const out=extended.getContext('2d');if(!out){paintedCockpit=work;return;}
+  out.drawImage(work,pad,0);const shoulderStart=Math.round(h*.775);
+  for(let y=shoulderStart;y<h;y++){
+   const t=(y-shoulderStart)/(h-shoulderStart),reach=Math.min(pad,Math.round(pad*t*t*(2-t)));
+   if(!reach)continue;
+   // Reflect the existing sleeve texture into the missing outer contour; the
+   // source alpha still masks the natural outline and keeps the gloves intact.
+   out.save();out.translate(pad,0);out.scale(-1,1);out.drawImage(work,0,y,reach,1,0,y,reach,1);out.restore();
+   out.save();out.translate(pad+w,0);out.scale(-1,1);out.drawImage(work,w-reach,y,reach,1,-reach,y,reach,1);out.restore();
+  }
+  paintedCockpit=extended;};
+ if(paint==='#174b33'&&design==='factory'){finish();paintKey=key;renderDirty=true;return;}
  try{const img=g.getImageData(0,0,w,h),data=img.data,raw=/^#[0-9a-f]{6}$/i.test(paint)?paint:'#174b33',target=[parseInt(raw.slice(1,3),16),parseInt(raw.slice(3,5),16),parseInt(raw.slice(5,7),16)];
  for(let y=Math.floor(h*.79);y<h;y++)for(let x=Math.floor(w*.16);x<w*.84;x++){let i=(y*w+x)*4,r=data[i],gr=data[i+1],b=data[i+2];if(data[i+3]<35)continue;const chroma=Math.min(gr-r,gr-b*.96),mask=clamp((chroma-2)/10,0,1);if(mask<.01)continue;
  const u=(x/w-.5),v=(y/h-.79)/.21,lum=.2126*r+.7152*gr+.0722*b;const light=clamp((lum-39)/130,-.32,1.15);let col=target,shade=light;
@@ -365,7 +377,7 @@ function rebuildCockpit(){if(!cockpitReady)return;const paint=chosenPaint(),desi
  for(let k=0;k<3;k++){const base=col[k],fresh=shade>=0?base+(255-base)*Math.min(.82,shade):base*(1+shade);data[i+k]=Math.round(data[i+k]*(1-mask)+clamp(fresh,0,255)*mask);}
  }
  g.putImageData(img,0,0);
- }catch{}feather();paintedCockpit=work;paintKey=key;renderDirty=true;}
+ }catch{}finish();paintKey=key;renderDirty=true;}
 cockpitArt.onload=()=>{cockpitReady=true;rebuildCockpit();renderDirty=true;};cockpitArt.onerror=()=>{cockpitReady=false;renderDirty=true;};
 if(window.FOREST_ART?.cockpit)cockpitArt.src=window.FOREST_ART.cockpit;
 function realMirror(side){
@@ -380,10 +392,11 @@ function realMirror(side){
  for(const car of traffic.filter(v=>v.z<1)){const d=Math.max(6,-car.z+5),w=Math.max(9,Math.min(62,270/d)),xx=mid+(car.x-playerX)*9,yy=329+Math.min(75,135/d);c.fillStyle=night?'#65798b':'#4d5b59';c.beginPath();c.roundRect(xx-w/2,yy-w*.45,w,w*.5,3);c.fill();c.fillStyle=night?'#dcecff':'#faf5c8';c.fillRect(xx-w*.38,yy-w*.1,w*.19,Math.max(2,w*.09));c.fillRect(xx+w*.19,yy-w*.1,w*.19,Math.max(2,w*.09));if(night){c.save();c.globalCompositeOperation='screen';for(const side of [-1,1]){const px=xx+side*w*.285,py=yy-w*.06,r=Math.max(3,w*.36),g=c.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'#fffbe2e8');g.addColorStop(.35,'#b8d7ff70');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(px-r,py-r,2*r,2*r);}c.restore();}}
  c.fillStyle=night?'#15243c55':'#cfedef15';c.fillRect(x,248,286,170);c.restore();}
 function photographicCockpit(preview=false){
- const regionW=preview?(W>H?W*.66:W):W,regionH=preview?(W>H?H:H*.51):H,cx=preview?(W>H?W*.67:W*.5):W*.5,baseY=preview?(W>H?H*.87:H*.49):H+2;
- const h=Math.min(regionH*(preview?.88:.77),regionW*.96/1.5),w=h*1.5,lean=preview?0:steer;
- c.save();c.translate(cx,baseY);c.rotate(lean*.053);c.translate(lean*4,mode==='play'&&!preview?Math.sin(travel*.73)*1.1:0);c.scale(w/1536,h/1024);c.translate(-768,-1024);
- c.save();if(night)c.filter='brightness(.76) saturate(.84) contrast(1.035)';c.drawImage(paintedCockpit||cockpitArt,0,0,1536,1024);c.restore();
+ const regionW=preview?(W>H?W*.66:W):W,regionH=preview?(W>H?H:H*.51):H,cx=preview?(W>H?W*.67:W*.5):W*.5;
+ const h=Math.min(regionH*(preview?.88:.77),regionW*.96/1.5),w=h*1.5,lean=preview?0:steer,angle=lean*.053;
+ const baseY=preview?(W>H?H*.87:H*.49):H+3+Math.abs(Math.sin(angle))*w*.60;
+ c.save();c.translate(cx,baseY);c.rotate(angle);c.translate(lean*4,mode==='play'&&!preview?Math.sin(travel*.73)*1.1:0);c.scale(w/1536,h/1024);c.translate(-768,-1024);
+ c.save();if(night)c.filter='brightness(.76) saturate(.84) contrast(1.035)';if(paintedCockpit){const sourceW=cockpitArt.naturalWidth||1152,pad=(paintedCockpit.width-sourceW)/2,extra=pad/sourceW*1536;c.drawImage(paintedCockpit,-extra,0,1536+extra*2,1024);}else c.drawImage(cockpitArt,0,0,1536,1024);c.restore();
  realMirror(-1);realMirror(1);
  // Readout is painted onto the actual dashboard screen, never baked into the image.
  c.save();c.beginPath();c.roundRect(669,496,199,106,2);c.clip();const panel=c.createLinearGradient(0,496,0,602);panel.addColorStop(0,night?'#09151c':'#172a2b');panel.addColorStop(1,'#0a1519');c.fillStyle=panel;c.fillRect(668,495,202,108);
