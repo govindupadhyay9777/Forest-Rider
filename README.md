@@ -64,7 +64,7 @@ Govind Upadhyay
 ## Alpine Loop upgrade
 
 - Eight motorcycle models (sport, scrambler, café racer, roadster and cruiser). Each has distinct speed, acceleration and handling, locally saved selection and paint.
-- A continuous 2.16 km periodic radial mountain road with elevation, a tunnel, valley bridge, scenic zone, minimap and accumulating laps.
+- A continuous 10.8 km periodic radial mountain loop with varied elevation, two tunnels, a valley bridge, lakeside highway, rocky passes, highland meadow, scenic overlook, minimap and accumulating laps.
 - Hull-based swept collisions with road edges, traffic and cones. Crash screen offers Restart, Garage and Menu.
 - The classic original cockpit artwork is used for gameplay on both renderers. Paint and four tank-design presets are applied to the original artwork, preserving its lighting and detail, with a full rider-view garage preview.
 - Black sports coupe and white multi-axle truck inspired by the references; no reference poster graphics, logos or photographs are embedded.
@@ -84,3 +84,7 @@ The original glove artwork stays attached to the handlebars. Missing outer forea
 ### Full rider image garage
 
 The garage uses only the original photographic rider image, with the complete mirrors, handlebars, gloves and tank fitted into the available space. The expand icon hides the settings panel for a larger image; use the same icon or Escape to restore the controls. Bike selection, paint, cockpit designs and performance statistics remain available. The 3D exterior preview has been removed.
+
+### Alpine Loop 10.8 km map
+
+The closed route now has 90 reusable 120 m segments across twelve named regions, including the 480 m Granite Tunnel and 600 m Summit Tunnel. The expanded map adds varied terrain, guardrail reflectors, gravel shoulders, directional signs, rocks, forest density, bridge details and roadside fixtures. Tunnel interiors use segmented concrete lining, arches, service doors, ventilation grilles, cable conduits, reflective studs, portal frames and working warm ceiling lights in day and night mode. The minimap distinguishes tunnels and water-side sections. WebGL provides the detailed geometry; Canvas fallback approximates the tunnel surfaces and lighting.
