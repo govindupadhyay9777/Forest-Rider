@@ -61,3 +61,31 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
 @media(pointer:coarse),(max-width:800px){#touchControls #recenter{min-width:44px;width:44px}#touchControls #recenter svg{width:21px;height:21px}}
 @media(max-width:380px) and (orientation:portrait){#touchControls{gap:5px;left:8px;right:8px}#touchControls button{min-width:48px;width:48px}#touchControls #recenter{min-width:40px;width:40px}}
 @media(min-width:521px) and (max-width:760px) and (orientation:landscape){#game:not([data-state=menu]) .top-actions{top:44px}.hud .right{top:84px}}
+
+/* Selectable steering modes */
+.control-selector{width:min(100%,360px);margin:0 0 14px}
+.control-label{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#cbdbce;margin-bottom:7px}
+.control-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.control-option{min-width:0;min-height:48px;display:flex;justify-content:center;align-items:center;gap:8px;padding:9px;border-radius:9px;border:1px solid #b2c6bc61;background:#101e22e6;color:#d9e6dd;font-size:12px;font-weight:700;touch-action:manipulation}
+.control-option svg{width:23px;height:23px;flex:none}
+.control-option[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#253e2ce8;box-shadow:inset 0 0 0 1px #b9f96255}
+.control-status{font-size:11px;color:#c3d4c6;line-height:1.35;margin-top:7px;min-height:15px}
+#pauseMenu .control-selector{width:100%;margin-bottom:12px}
+#game[data-controls=tilt] #left,#game[data-controls=tilt] #right{display:none}
+@media(max-height:440px) and (orientation:landscape){
+ #start .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(12px,4vw,36px);max-width:730px}
+ #start .panel h1{font-size:clamp(35px,13vh,72px);line-height:.85}
+ #start .panel .hint{margin-top:5px}
+ #start .control-option{min-height:42px;padding:6px;font-size:11px;gap:5px}
+ #start .control-option svg{width:19px;height:19px}
+ #start .control-selector{margin-bottom:8px}
+ #pauseMenu .menu-card{padding:10px 16px}
+ #pauseMenu .pause-summary{margin-bottom:8px}
+ #pauseMenu .pause-summary>div{padding:5px 8px}
+ #pauseMenu .control-option{min-height:36px;padding:5px}
+ #pauseMenu .control-selector{margin-bottom:7px}
+ #pauseMenu .control-label{margin-bottom:4px}
+ #pauseMenu .control-status{margin-top:4px}
+ #pauseMenu .menu-action{min-height:34px}
+}
+@media(max-width:520px) and (orientation:portrait){#start .panel h1{font-size:clamp(50px,14vw,86px);margin:12px 0 18px}#start .panel #startBtn{height:58px;width:78px}}
