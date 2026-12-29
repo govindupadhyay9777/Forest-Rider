@@ -92,3 +92,5 @@ The closed route now has 90 reusable 120 m segments across twelve named regions,
 ### Vehicle-only road hazards
 
 Standalone cones and obstacle collisions have been removed from both render paths and the simulation. Dynamic traffic (cars, vans and trucks) remains the only moving/placed road hazard; the existing road-edge collision boundary remains in place. Roadside scenery, tunnels, bridge details and the 10.8 km loop are unchanged.
+
+Swipe across the showroom or use the arrow controls to switch pages. Compare class and top speed below each photo. Previewing a bike leaves the equipped bike unchanged until you choose Use Bike. Paint and finish preferences are saved per bike.
