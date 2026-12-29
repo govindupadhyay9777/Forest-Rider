@@ -224,3 +224,7 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
 #garage .garage-panel{position:relative;z-index:1}
 @media(max-width:520px) and (orientation:portrait){.garage-stage-top{top:5px}.garage-stage-top>div{gap:6px}.garage-stage-top span{font-size:8px}.garage-stage-button{width:33px;height:33px}.garage-stage-bottom{bottom:4px;font-size:10px}}
 @media(max-height:440px) and (orientation:landscape){.garage-stage-top{top:6px}.garage-stage-bottom{bottom:5px}.garage-stage-button{width:31px;height:31px}.garage-stage-button svg{width:17px;height:17px}}
+
+/* Loop progress below the minimap. */
+#routeProgress{font-size:9px;color:#a9c9ba;font-variant-numeric:tabular-nums;margin-top:3px}
+@media(max-width:700px){#routeProgress{font-size:8px}}
