@@ -98,12 +98,16 @@ Swipe across the showroom or use the arrow controls to switch pages. Compare cla
 
 ### Choose Region
 
-Use **Choose Region** on the start screen or the map icon in the garage. Your selection stays in local storage on this browser. Each loop measures 10.8 km, with cumulative distance and lap counting.
+Use **Choose Region** on the start screen or the map icon in the garage. Your selection stays in local storage on this browser. Riverside City measures 13.68 km and the other loops measure 10.8 km, with cumulative distance and lap counting.
 
 - **Alpine Loop** follows the original forest highway.
 - **Desert Highway** crosses dunes and red canyons with villages and petrol stations.
 - **Hill Station Roads** winds past hillside cafés, two bridges and two lit tunnels.
 - **Cold Desert** passes Himalayan villages, ice streams, tea stalls and snowy mountain passes.
-- **Riverside City** follows Kolkata-inspired ghats, two 840 m steel crossings, two flyovers and two illuminated tunnels.
+- **Riverside City** follows Kolkata-inspired ghats, two 840 m steel crossings, two flyovers and three illuminated tunnels.
 
 The two new routes integrate heading at one-metre intervals with half-lap symmetry. The renderer streams 120 m tiles and uploads a moving section of the road to WebGL. The Canvas fallback uses simpler scenery. The region cards use illustrative artwork.
+
+### Dam & Reservoir
+
+Choose Riverside City and follow the first steel crossing. At 0.96 km the 2.88 km stage begins. Climb past the hydro works, follow the reservoir, cross the 600 m crest, then enter the 480 m cliff tunnel. The spillway descent and promenade return to Market Avenue at 3.84 km. The minimap marks the approach and descent in turquoise, the crest in white and tunnels in amber. The 12 m carriageway retains the game's three traffic lanes.
