@@ -2,7 +2,7 @@
 
 ![Forest Rider logo](logo.png)
 
-Forest Rider is an original first-person motorcycle racing game set on an seamlessly repeating Alpine Loop mountain highway. Dodge traffic, use nitro, and try to beat your personal best.
+Forest Rider is an original first-person motorcycle racing game set on three looping highways. Dodge traffic, use nitro, and try to beat your personal best.
 
 ## 🎮 Live game
 
@@ -91,6 +91,17 @@ The closed route now has 90 reusable 120 m segments across twelve named regions,
 
 ### Vehicle-only road hazards
 
-Standalone cones and obstacle collisions have been removed from both render paths and the simulation. Dynamic traffic (cars, vans and trucks) remains the only moving/placed road hazard; the existing road-edge collision boundary remains in place. Roadside scenery, tunnels, bridge details and the 10.8 km loop are unchanged.
+Standalone cones and obstacle collisions have been removed from both render paths and the simulation. Dynamic traffic (cars, vans, coaches and trucks) remains the only moving/placed road hazard; the existing road-edge collision boundary remains in place. Roadside scenery, tunnels, bridge details and the 10.8 km loop are unchanged.
 
 Swipe across the showroom or use the arrow controls to switch pages. Compare class and top speed below each photo. Previewing a bike leaves the equipped bike unchanged until you choose Use Bike. Paint and finish preferences are saved per bike.
+
+
+### Choose Region
+
+Use **Choose Region** on the start screen or the map icon in the garage. Your selection stays in local storage on this browser. Each loop measures 10.8 km, with cumulative distance and lap counting.
+
+- **Alpine Loop** follows the original forest highway.
+- **Desert Highway** crosses dunes and red canyons with villages and petrol stations.
+- **Hill Station Roads** winds past hillside cafés, two bridges and two lit tunnels.
+
+The two new routes integrate heading at one-metre intervals with half-lap symmetry. The renderer streams 120 m tiles and uploads a moving section of the road to WebGL. The Canvas fallback uses simpler scenery. The region cards use illustrative artwork.
