@@ -13,7 +13,7 @@ window.ForestGarage = (() => {
  const palette=['#d5222d','#648e9c','#e4e0d6','#34383e','#d59b46','#477b56'];
  function make(index,paint,api,design="factory"){
  const {rgb,box,roundedBox,mesh,quad,tri}=api,m=models[index],sport=m.form===0,trail=m.form===1,cruiser=m.form===3;
- const body=rgb(paint||m.color),black=rgb('#141a1e'),steel=rgb('#99a1a5'),engine=rgb('#454b4e'),rubber=rgb('#17191b'),gold=rgb(m.rim),lamp=rgb('#fff3d1'),seat=rgb(cruiser?'#504037':'#252a2d');
+ const body=rgb(paint||m.color),black=rgb('#141a1e'),steel=rgb('#929b9e'),engine=rgb('#333b40'),rubber=rgb('#17191b'),gold=rgb(m.rim),lamp=rgb('#fff3d1'),seat=rgb(cruiser?'#504037':'#252a2d');
  const carbon=design==='carbon',accent=rgb(design==='race'?'#f4ece0':design==='two-tone'?'#20262a':paint||m.color),paintMat=carbon?6:3;
  const wheelbase=cruiser?1.78:index===4?1.63:1.58,front=wheelbase/2,rear=-front,r=trail?.365:.33,barY=cruiser?1.12:sport?.99:1.19;
  const chunks=[[],[],[],[]];const [root,fork,fw,rw]=chunks;
@@ -42,7 +42,7 @@ window.ForestGarage = (() => {
  for(let i=0;i<8;i++)box(root,0,.49+i*.026,.025,.39,.012,.38,steel,3);
  for(const x of [-.17,.17]){tube(root,[x,.5,.12],[x,.32,.34],.043,steel);tube(root,[x,.32,.34],[x,.31,-.54],.037,steel);tube(root,[x,.31,-.54],[x,.43,-.95],.061,engine);}
  // Sculpt the tank from elliptical sections rather than a rectangular block.
- function shell(out,sections,col,mat){const N=32;for(let i=0;i<sections.length-1;i++)for(let j=0;j<N;j++){const p=(sec,k)=>{const [z,y,rx,ry]=sec,t=k/N*Math.PI*2;return [rx*Math.cos(t),y+ry*Math.sin(t),z]};quad(out,p(sections[i],j),p(sections[i],j+1),p(sections[i+1],j+1),p(sections[i+1],j),col,mat);}}
+ function shell(out,sections,col,mat,shift=0){const N=32;for(let i=0;i<sections.length-1;i++)for(let j=0;j<N;j++){const p=(sec,k)=>{const [z,y,rx,ry]=sec,t=k/N*Math.PI*2;return [shift+rx*Math.cos(t),y+ry*Math.sin(t),z]};quad(out,p(sections[i],j),p(sections[i],j+1),p(sections[i+1],j+1),p(sections[i+1],j),col,mat);}}
  const tankY=cruiser?.88:.98;
  shell(root,[[-.34,tankY-.02,.02,.03],[-.23,tankY-.01,.13,.10],[-.05,tankY+.02,cruiser?.245:.215,.145],[.14,tankY+.01,.20,.13],[.30,tankY-.03,.13,.09],[.37,tankY-.06,.012,.015]],body,paintMat);
  tube(root,[0,tankY+.14,.03],[0,tankY+.151,.03],.058,steel,3,24);
@@ -62,10 +62,17 @@ window.ForestGarage = (() => {
  }
  
  roundedBox(root,0,cruiser?.72:.87,-.51,cruiser?.36:.30,.10,.48,seat,0,.05);
- roundedBox(root,0,cruiser?.72:.83,-.83,.31,.10,.31,body,3,.045);
+ shell(root,[[-1.03,cruiser?.79:.94,.015,.018],[-.91,cruiser?.80:.93,.115,.055],[-.72,cruiser?.77:.89,.16,.075],[-.59,cruiser?.75:.88,.09,.04]],body,paintMat);
  box(root,0,cruiser?.76:.87,-1.00,.22,.055,.04,rgb('#ff3626'),4);
  tube(root,[-.12,.56,-.55],[-.12,.84,-.39],.04,gold);tube(root,[.12,.56,-.55],[.12,.84,-.39],.04,gold);
- if(sport){for(const x of [-.18,.18])roundedBox(root,x,.40,.26,.15,.48,.64,body,paintMat,.07);shell(fork,[[.29,.83,.08,.09],[.46,.83,.235,.18],[.64,.84,.235,.145],[.84,.85,.13,.075],[.91,.87,.04,.02]],body,paintMat);shell(fork,[[.36,1.07,.10,.045],[.45,1.09,.16,.075],[.58,1.08,.14,.055],[.68,1.02,.05,.02]],rgb('#40565f'),3);for(const x of [-.13,.13])box(fork,x,.85,.82,.16,.06,.04,lamp,4);}
+ if(sport){for(const side of [-1,1]){
+  // Tapered aero fairing with an integrated lower belly and dark intake.
+  const x=side*.155;
+  shell(root,[[-.31,.55,.01,.025],[-.20,.59,.066,.15],[-.04,.60,.105,.22],[.17,.61,.115,.24],[.37,.64,.10,.195],[.55,.68,.052,.10],[.65,.75,.01,.02]],body,paintMat,x);
+  shell(root,[[-.28,.38,.012,.012],[-.1,.32,.07,.048],[.17,.33,.09,.07],[.37,.38,.045,.05],[.48,.42,.01,.01]],design==='factory'?engine:accent,design==='carbon'?6:3,side*.105);
+  shell(root,[[.04,.66,.008,.008],[.17,.66,.016,.065],[.34,.69,.022,.070],[.43,.72,.008,.009]],black,0,side*.257);
+  for(let i=0;i<3;i++)tube(root,[side*.25,.66-i*.024,.15],[side*.267,.69-i*.025,.33],.006,steel,3,6);
+ }shell(fork,[[.29,.83,.08,.09],[.46,.83,.235,.18],[.64,.84,.235,.145],[.84,.85,.13,.075],[.91,.87,.04,.02]],body,paintMat);shell(fork,[[.36,1.07,.10,.045],[.45,1.09,.16,.075],[.58,1.08,.14,.055],[.68,1.02,.05,.02]],rgb('#40565f'),3);for(const x of [-.13,.13])box(fork,x,.85,.82,.16,.06,.04,lamp,4);}
  else{tube(fork,[0,barY-.18,.49],[0,barY-.18,.64],.12,black);tube(fork,[0,barY-.18,.64],[0,barY-.18,.66],.10,lamp,4);}
  roundedBox(fork,0,r+.26,front,.23,.09,.43,body,3,.04);
  const handleWidth=cruiser?.54:trail?.47:sport?.40:.44;

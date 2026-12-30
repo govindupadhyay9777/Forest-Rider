@@ -1227,7 +1227,7 @@ function studioArchitecture(){
 function studioCamera(q){
  const aspect=Math.max(.2,q.w/q.h),model=selectedModel(),radius=model.form===3?1.49:1.36;
  if(studioAngle==='cockpit')return {yaw:0,pitch:.40,cam:[0,1.46,-.63],aspect};
- const d=Math.max(2.5,radius*Math.sqrt(1+Math.pow(1.55/Math.min(1,aspect),2))*1.24)/studioZoom;
+ const d=Math.max(2.5,radius*Math.sqrt(1+Math.pow(1.55/Math.min(1,aspect),2))*1.13)/studioZoom;
  return {yaw:studioYaw,pitch:studioPitch,cam:[Math.sin(studioYaw)*Math.cos(studioPitch)*d,.67+Math.sin(studioPitch)*d,-Math.cos(studioYaw)*Math.cos(studioPitch)*d],aspect};
 }
 function studioDraw(){
@@ -1248,8 +1248,8 @@ function softwareStudio(q,view,parts,room){
  const bg=g.createLinearGradient(0,q.y,0,q.y+q.h);bg.addColorStop(0,'#1b292e');bg.addColorStop(.6,'#657174');bg.addColorStop(1,'#323e42');g.fillStyle=bg;g.fillRect(q.x,q.y,q.w,q.h);
  const cy=Math.cos(view.yaw),sy=Math.sin(view.yaw),cp=Math.cos(view.pitch),sp=Math.sin(view.pitch),f=q.h*.775;
  function project(x,y,z){x-=view.cam[0];y-=view.cam[1];z-=view.cam[2];const xx=x*cy+z*sy,zz=-x*sy+z*cy,d=zz*cp-y*sp;return [q.x+q.w/2+xx*f/d,q.y+q.h/2-(y*cp+zz*sp)*f/d,d]}
- function paint(data){const tris=[];for(let i=0;i<data.length;i+=30){const pts=[0,10,20].map(j=>project(data[i+j],data[i+j+1],data[i+j+2]));if(pts.some(p=>p[2]<.08))continue;const normal=data.slice(i+3,i+6),lit=.47+.55*Math.max(0,normal[0]*-.4+normal[1]*.8-normal[2]*.4)+.19*Math.max(0,normal[2]);const lamp=data[i+9]===4&&data[i+6]<data[i+7]*1.7,exposure=lamp?(studioLights?1.8:.48):lit;const color=data.slice(i+6,i+9).map(v=>Math.min(255,Math.round(v*exposure*255)));tris.push({pts,d:pts.reduce((a,p)=>a+p[2],0)/3,color:'rgb('+color.join(',')+')'});}tris.sort((a,b)=>b.d-a.d);for(const t of tris){g.beginPath();t.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=t.color;g.fill();}}
- paint(room.data);paint(parts.flatMap(p=>p.mesh.data));g.restore();
+ function paint(data,cull=false){const tris=[];for(let i=0;i<data.length;i+=30){const pts=[0,10,20].map(j=>project(data[i+j],data[i+j+1],data[i+j+2]));if(pts.some(p=>p[2]<.08))continue;const normal=data.slice(i+3,i+6);if(cull&&normal.reduce((sum,n,j)=>sum+n*(view.cam[j]-data[i+j]),0)<=0)continue;const lit=.42+.55*Math.max(0,normal[0]*-.4+normal[1]*.8-normal[2]*.4)+.19*Math.max(0,normal[2]);const lamp=data[i+9]===4&&data[i+6]<data[i+7]*1.7,exposure=lamp?(studioLights?1.8:.48):lit;const color=data.slice(i+6,i+9).map(v=>Math.min(255,Math.round(v*exposure*255)));tris.push({pts,d:pts.reduce((a,p)=>a+p[2],0)/3,color:'rgb('+color.join(',')+')'});}tris.sort((a,b)=>b.d-a.d);for(const t of tris){g.beginPath();t.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=t.color;g.fill();g.strokeStyle=t.color;g.lineWidth=.38;g.stroke();}}
+ paint(room.data,true);const center=project(0,.014,0);for(let j=10;j>0;j--){g.beginPath();for(let k=0;k<=40;k++){const t=k/40*Math.PI*2,p=project(Math.cos(t)*(.23+j*.035),.016,Math.sin(t)*(1.05+j*.035));if(p[2]>.08)k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);}g.closePath();g.fillStyle='rgba(0,0,0,.038)';g.fill();}paint(parts.flatMap(p=>p.mesh.data));g.restore();
 }
 // Screen-relative motion steering. Sensor values stay on the device.
 let tiltAuthorized=false,tiltState='off',controlMode='buttons',tiltZero=null,tiltValue=0,tiltAngle=null,tiltTimer=0,tiltRequest=0;
