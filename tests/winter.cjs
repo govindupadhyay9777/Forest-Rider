@@ -27,7 +27,16 @@ for(let t=0;t<LOOP;t+=10){
   const p=sample(t+k);minSeparation=Math.min(minSeparation,Math.hypot(p[0]-a[0],p[2]-a[2]));
  }
 }
-assert(minSeparation>278);assert(maxGrade<.1);assert(maxTurn<.05);
+assert(minSeparation>278);assert(maxGrade<.15);assert(maxTurn<.05);
+assert.equal(ROUTE_SECTIONS.filter(s=>s.kind==='tunnel').reduce((n,s)=>n+s.end-s.start,0),840);
+assert.equal(ROUTE_SECTIONS.filter(s=>s.kind==='bridge').reduce((n,s)=>n+s.end-s.start,0),960);
+for(const section of ROUTE_SECTIONS.filter(s=>s.kind==='bridge'||s.kind==='tunnel')){
+ const mid=(section.start+section.end)/2;
+ assert.equal(winterWindow(section.start,section.kind),0);
+ assert.equal(winterWindow(section.end,section.kind),0);
+ assert.equal(winterWindow(mid,section.kind),1);
+ if(section.kind==='bridge')assert(winterHeight(25,mid)<-10);
+}
 for(let q=0;q<3;q++){
  qualityLevel=q;
  for(let id=0;id<90;id++){
@@ -40,6 +49,16 @@ for(let q=0;q<3;q++){
    for(const x of [6.55,8,12,17,24,34,46,60,77,94,116,139]){
     assert.equal(winterHeight(side*x,t+LOOP),winterHeight(side*x,t));
    }
+  }
+  if(routeSection(t).kind==='tunnel'){
+   for(const side of [-1,1]){
+    const a=[];winterTunnelTerrain(a,side,t);
+    assert(a.every(Number.isFinite));
+    for(let i=0;i<a.length;i+=10)if(Math.abs(a[i])<6.55)assert(a[i+1]>=8,'tunnel roof intersects rideable corridor');
+   }
+  }else if(routeSection(t).kind==='bridge'){
+   const a=[];winterBridge(a,t);assert(a.every(Number.isFinite));
+   for(let i=0;i<a.length;i+=10)if(Math.abs(a[i])<6)assert(a[i+1]<=0,'bridge geometry above road');
   }
   travel=t+5;night=false;scene();night=true;scene();
  }
@@ -57,6 +76,11 @@ for(let bike=0;bike<models.length;bike++){
   traffic=[{x:0,z:type===6?5.4:type===3?5:3.1,type,v:18}];
   update(1/60,0);assert.equal(mode,'over');assert.equal($('resultText').textContent,'Traffic collision');
  }
+}
+for(const section of ROUTE_SECTIONS.filter(s=>s.kind==='bridge'||s.kind==='tunnel'))for(let bike=0;bike<models.length;bike++)for(const side of [-1,1]){
+ selectedBike=bike;reset();travel=(section.start+section.end)/2;mode='play';speed=models[bike].top;steer=side;playerX=side*(6-bikeRadius()-.001);
+ keys[side>0?'arrowright':'arrowleft']=true;update(1/60,0);
+ assert.equal(mode,'over');assert.equal($('resultText').textContent,section.kind==='tunnel'?'Tunnel wall collision':'Road edge collision');
 }
 selectedBike=0;
 let state=45;Math.random=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296);

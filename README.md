@@ -115,3 +115,6 @@ Choose Riverside City and follow the first steel crossing. At 0.96 km the 2.88 k
 ### Winter highway upgrade
 
 Cold Desert keeps its 10.8 km loop and existing controls. Its terrain uses a continuous periodic height field outside the carriageway, with a gentler centreline, snowbanks, alpine houses, snowy pines and utility lines. Police cars appear as ordinary traffic with roof lights. All winter vehicles share a smooth cruise-speed cycle to keep the spawn spacing stable. High quality adds wet-road reflections and more snowfall/spray. The Canvas fallback uses projected side terrain and simplified props. Run `node tests/winter.cjs` to check terrain clearance, the loop, traffic and collisions.
+
+### Cold Desert glacier expansion
+The existing 10.8 km loop now includes Frost Peak and Avalanche tunnels (840 m combined), Glacier River viaduct and Blue Glacier crossing (960 m combined), icy moraine fields, and winding cliffside passes. Bridge piers, frozen ravines, snow-covered tunnel overburden, concrete barriers and chevrons use the same road coordinates as traffic. Tunnel lights and minimap sections remain route-aligned.

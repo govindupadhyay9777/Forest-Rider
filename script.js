@@ -23,10 +23,12 @@ const regions=[
  [6480,'Peak tunnel','tunnel'],[7440,'Terrace road','village'],[7920,'River bridge','bridge'],
  [8760,'Tea slopes','valley'],[9360,'Mall road','cafe'],[10800,'Deodar ascent','deodar']]},
  {name:'Cold Desert',sections:[
- [720,'Indus plateau','plateau'],[1320,'Apricot village','hamlet'],[2160,'Frost gorge','gorge'],
- [3120,'Snow pass','snow'],[4320,'Ice river','ice'],[4800,'Chai viewpoint','chai'],
- [5760,'Wind valley','gorge'],[6720,'High plain','plateau'],[7320,'Stone village','hamlet'],
- [8280,'Glacier road','ice'],[9480,'Prayer flag pass','snow'],[9960,'Tea overlook','chai'],
+ [720,'Indus plateau','plateau'],[1320,'Apricot village','hamlet'],[1800,'Frost gorge ascent','gorge'],
+ [2160,'Frost Peak tunnel','tunnel'],[3120,'Snow pass','snow'],[3600,'Ice river approach','ice'],
+ [4080,'Glacier River viaduct','bridge'],[4320,'Frozen moraine','ice'],[4800,'Chai viewpoint','chai'],
+ [5760,'Wind valley cliff road','gorge'],[6240,'High plain','plateau'],[6720,'Avalanche tunnel','tunnel'],
+ [7320,'Stone village','hamlet'],[7800,'Glacier road','ice'],[8280,'Blue Glacier crossing','bridge'],
+ [9480,'Prayer flag mountain pass','snow'],[9960,'Tea overlook','chai'],
  [10800,'Indus plateau','plateau']]},
  {name:'Riverside City',sections:[
  [120,'Strand Road','ghat'],[960,'Cantilever crossing','bridge'],
@@ -145,7 +147,10 @@ vec3 amb=base*mix(vec3(.48,.55,.62),vec3(.11,.14,.20),darkness)*ao+base*inside*.
 vec3 R=reflect(-V,n);vec3 sky=env(R);if(uNight<.5)sky=vec3(.42,.60,.72)*(max(R.y,.0)*.7+.25);sky=mix(sky,vec3(.15,.12,.09),inside);
 vec3 col=amb+(diffuse+spec)*lighting*nl+base*localLight*.71+sky*(f0+(1.-f0)*pow(1.-nv,5.))*(1.-rough)*.49;
 if(road&&uReflection<.5&&uQuality>.5){vec4 reflected=texture2D(uPlanar,gl_FragCoord.xy/uResolution+(t.ba-.5)*.007);float wet=(.22+.35*(1.-nv))*(1.-rough);col=mix(col,reflected.rgb,reflected.a*wet*(uNight>.5?1.0:(uRegion>2.5&&uRegion<3.5?.78:.4)));}
-if(uRegion>2.5&&uRegion<3.5&&uNight<.5&&foliage)col*=1.24;
+if(uRegion>2.5&&uRegion<3.5&&uNight<.5&&foliage){
+ float grain=texture2D(uSurface,uv*2.1).r;
+ col*=1.08+.14*grain;
+}
 if(road&&darkness>.001){col+=localLight*vec3(.055,.061,.069)*(1.-rough)*(.5+1.4*(1.-nv));}
 if(uBikeMode>.5&&uNight>.5)col+=base*vec3(.29,.34,.40);if(vMat>4.15){
  float ripples=texture2D(uSurface,vec2(vPos.x*.04,(vPos.z+uTravel)*.37)).r;
@@ -229,7 +234,7 @@ function makePath(id){
  const ease=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
  function heading(s){
   const u=s%1800,sector=Math.floor(s/1800);
-  if(id===3)return s*tau/LOOP+.35*Math.sin(s*tau/2700)+.13*Math.sin(s*tau/1350);
+  if(id===3)return s*tau/LOOP+.39*Math.sin(s*tau/2700)+.105*Math.sin(s*tau/1350)+.035*Math.sin(s*tau/675);
   if(id===4){
    // Paired half-laps close at the same tangent. Both steel spans stay straight.
    const d=s%6840;
@@ -245,7 +250,7 @@ function makePath(id){
  }
  function height(s){
   const a=s*tau/LOOP;
-  if(id===3)return 46*Math.sin(2*a)+12*Math.sin(4*a)+3*Math.sin(8*a);
+  if(id===3)return 53*Math.sin(2*a)+16*Math.sin(4*a)+4*Math.sin(8*a)+2.2*Math.sin(12*a);
   if(id===4){
    if(s>=960&&s<3840)return 10+32*ease((s-960)/480)-42*ease((s-2210)/1100);
    if(s>=3840&&s<4020)return 0;
@@ -409,6 +414,11 @@ function girder(m,a,b,w,col,mat=3){
 }
 // Periodic snow terrain in road-relative coordinates: no cliff or mountain
 // triangles can enter the shoulder/road corridor.
+const winterEase=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
+function winterWindow(s,kind,fade=48){
+ const d=routePhase(s),sect=ROUTE_SECTIONS.find(q=>q.kind===kind&&d>=q.start&&d<q.end);
+ return sect?winterEase((d-sect.start)/fade)*winterEase((sect.end-d)/fade):0;
+}
 function winterHeight(x,s){
  const a=Math.abs(x),side=x<0?-1:1,t=routePhase(s)*Math.PI*2/LOOP;
  if(a<8)return 0;
@@ -416,7 +426,14 @@ function winterHeight(x,s){
  const peak=Math.max(0,Math.min(1,(a-45)/85));
  const undulate=.58+.24*Math.sin(t*17+side*1.4)+.12*Math.sin(t*31+side*2.3)+.06*Math.cos(t*61);
  const ridge=.66+.20*Math.sin(t*9+side*2.1)+.12*Math.cos(t*23+side)+.08*Math.sin(t*43);
- return foothill*foothill*(5+19*undulate)+peak*peak*(48+75*ridge);
+ const natural=foothill*foothill*(5+19*undulate)+peak*peak*(48+75*ridge);
+ const bridge=winterWindow(s,'bridge'),pass=Math.max(winterWindow(s,'gorge',90),winterWindow(s,'snow',90));
+ const cliff=pass*(side<0?1:.3)*(9+15*undulate)*winterEase((a-10)/19);
+ // Viaduct crosses an ice-filled ravine; the valley blends back into
+ // the embankment at each abutment, without moving the actual road.
+ const ravine=-(20+5*Math.sin(t*13+side))*winterEase((a-8)/13);
+ const glacierBank=natural*.82*winterEase((a-39)/42);
+ return (natural+cliff)*(1-bridge)+(ravine+glacierBank)*bridge;
 }
 function winterSurface(m,side,start){
  const widths=[6.55,8,12,17,24,34,46,60,77,94,116,139],step=[12,8,6][qualityLevel];
@@ -426,7 +443,8 @@ function winterSurface(m,side,start){
   for(let j=0;j<widths.length-1;j++){
    const a=widths[j],b=widths[j+1],p=point(a,z),q=point(b,z),r=point(b,end),s=point(a,end);
    const slope=(Math.abs(p[1]-q[1])+Math.abs(p[1]-s[1]))/(b-a+step);
-   const col=rgb(j>5&&slope>.47&&Math.sin((start+z)*.13+j*2.7+side)>.36?'#85909a':j<2?'#d5e0e2':'#e4ebed');
+   const rocky=j>3&&slope>.37&&Math.sin((start+z)*.049+j*2.7+side)+.4*Math.cos(z*.17+j)>.38;
+   const col=shade(rgb(rocky?'#8795a0':j<2?'#d5e0e2':'#e4ebed'),.96+.04*Math.sin((start+z)*.043+j*1.7));
    if(side>0)quad(m,p,s,r,q,col,2);else quad(m,p,q,r,s,col,2);
   }
  }
@@ -461,9 +479,64 @@ function snowyPine(m,x,z,h,y=0){
   cylinder(m,x,base+h*.043,z,r*.84,h*.194,rgb('#e4eef0'),r*.025,9,2);
  }
 }
+function glacierField(m,side,start){
+ const blue=rgb('#91c3d4'),deep=rgb('#50869d'),white=rgb('#e3f2f5');
+ for(let z=0;z<TILE;z+=12){
+  const x=side*(25+rand()*17),y=winterHeight(x,start+z);
+  const w=2+rand()*3,h=1.1+rand()*3.2,l=3+rand()*3;
+  const a=[x-w,y-.2,z],b=[x+w,y-.2,z],c=[x+w,y-.2,z+l],d=[x-w,y-.2,z+l];
+  const e=[x-w*.55,y+h,z+l*.3],f=[x+w*.42,y+h*.7,z+l*.65];
+  tri.call(m,a,b,e,blue,3);tri.call(m,b,f,e,white,3);tri.call(m,b,c,f,deep,3);
+  tri.call(m,c,d,f,blue,3);tri.call(m,d,e,f,white,3);tri.call(m,d,a,e,deep,3);
+ }
+}
+function winterTunnelTerrain(m,side,start){
+ winterSurface(m,side,start);
+ const stone=rgb('#879aa4'),snow=rgb('#dce7eb');
+ // The rock overburden is always above the tunnel's 7.3m crown.
+ for(let z=0;z<TILE;z+=6){
+  const height=t=>9+18*winterWindow(t,'tunnel',54);
+  const a=height(start+z),b=height(start+z+6);
+  const q=(x,y,d)=>[side*x,y,d];
+  quad(m,q(7.48,-.1,z),q(12,10,z),q(12,10,z+6),q(7.48,-.1,z+6),stone,2);
+  quad(m,q(12,10,z),q(0,a,z),q(0,b,z+6),q(12,10,z+6),snow,2);
+  // Portal face is outside the tunnel clearance envelope.
+  if((z===0&&routeSection(start).start===start)||(z===114&&routeSection(start).end===start+TILE)){
+   const k=z===0?0:TILE;
+   quad(m,q(0,8,k),q(12,8,k),q(12,10,k),q(0,height(start+k),k),stone,2);
+  }
+ }
+}
+function winterBridge(m,start){
+ const steel=rgb('#526c7b'),concrete=rgb('#b0bec3'),ice=rgb('#c9e6ed');
+ for(let z=0;z<TILE;z+=6){
+  const b=z+6,depth=t=>-Math.max(.45,19*winterWindow(t,'bridge'));
+  // Bridge deck, guardrails with exact collision-plane inner face.
+  box(m,0,-1.45,z+3,13.1,1.43,6,concrete);
+  for(const side of [-1,1]){
+   box(m,side*6.22,-.01,z+3,.44,.54,6,concrete);
+   box(m,side*6.25,.54,z+3,.13,.13,6,steel,3);
+   box(m,side*6.25,.47,z,.15,.64,.18,steel,3);
+   if(z%12===0)box(m,side*6.04,.34,z,.04,.13,.25,rgb('#f4d292'),4);
+   // Frozen water runs below the crossing, not through the road.
+   const p=(x,d)=>[side*x,depth(start+d)-.65,d];
+   quad(m,p(0,z),p(0,b),p(34,b),p(34,z),ice,3);
+   if(z%24===0){const y=depth(start+z)-1;box(m,side*3.45,y,z,1.8,Math.max(.1,-1.45-y),2.4,concrete);}
+  }
+ }
+}
 function coldTile(m,kind,side,id,positions){
  const start=id*TILE,white=rgb('#e9f2f3'),wood=rgb('#776b5c'),metal=rgb('#687d86');
  winterSurface(m,side,start);
+ if(kind==='ice'||kind==='bridge')glacierField(m,side,start);
+ if(kind==='bridge')return;
+ if(kind==='gorge'||kind==='snow'){
+  for(let z=15;z<TILE;z+=30){
+   chevron(m,side*8.6,z,-side);
+   box(m,side*10.2,0,z,.11,2.25,.10,rgb('#e76f40'));
+   box(m,side*10.2,1.7,z,.14,.35,.12,white,4);
+  }
+ }
  // Irregular snowbanks and roadside props, safely beyond the 6 m crash edge.
  for(let z=0;z<TILE;z+=6){
   const a=side*6.55,b=side*8.5;
@@ -736,6 +809,8 @@ function tile(id,kind='forest'){const d=THEMES[kind]||THEMES.tunnel,bridge=kind=
  if(hydro)hydroTile(m,kind,id,positions);
  else if(region===4&&!tunnel)cityTile(m,kind,id);
  else if(region!==3)ground(m,-span,span,0,TILE,bridge?-10:-.04,terrain,2);
+ if(region===3&&tunnel)for(const side of [-1,1])winterTunnelTerrain(m,side,id*TILE);
+ if(region===3&&bridge){for(const side of [-1,1])coldTile(m,kind,side,id,positions);winterBridge(m,id*TILE);}
  if(kind==='lake')ground(m,13,105,0,TILE,-.025,rgb('#376c78'),3);
  ground(m,-6.55,6.55,0,TILE,-.012,rgb(region===3?'#d1dce0':'#88877b'),1);ground(m,-6,6,0,TILE,0,rgb(region===3?'#303a41':'#575957'),1);
  for(const x of [-5.8,5.8])ground(m,x-.06,x+.06,0,TILE,.013,rgb('#e0ded0'));
@@ -1076,7 +1151,7 @@ if(reflected){gl.bindFramebuffer(gl.FRAMEBUFFER,reflectTarget.fb);gl.viewport(0,
   gl.uniform1f(loc.uReflection,2);draw(terrainFor(base+j),0,0,z);gl.uniform1f(loc.uReflection,1);
  }
  if(section.kind==='tunnel')draw(structures.tunnel,0,0,z);else if(night)draw(streetLamps[1],0,0,z);}}
-gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc.uReflection,0);gl.uniform1f(loc.uQuality,reflected?1:0);gl.uniform2f(loc.uResolution,canvas.width,canvas.height);bindMaps(false);for(let j=offset<9?-1:0;j<=2;j++){const idx=base+j,section=routeSection(idx*TILE),z=j*TILE-offset,t=terrainFor(idx);draw(t,0,0,z);drawTrees(t,z);if(section.kind==='tunnel'){draw(structures.tunnel,0,0,z);if(routePhase(idx*TILE)===section.start)draw(structures.portal,0,0,z);if(routePhase((idx+1)*TILE)===section.end)draw(structures.portal,0,0,z+TILE);}else{draw(streetLamps[night?1:0],0,0,z);if(section.kind==='bridge')draw(structures.bridge,0,0,z);}}if(qualityLevel)drawContactShadows();for(const car of traffic)if(car.z>-10&&car.z<235)drawTraffic(car);}
+gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc.uReflection,0);gl.uniform1f(loc.uQuality,reflected?1:0);gl.uniform2f(loc.uResolution,canvas.width,canvas.height);bindMaps(false);for(let j=offset<9?-1:0;j<=2;j++){const idx=base+j,section=routeSection(idx*TILE),z=j*TILE-offset,t=terrainFor(idx);draw(t,0,0,z);drawTrees(t,z);if(section.kind==='tunnel'){draw(structures.tunnel,0,0,z);if(routePhase(idx*TILE)===section.start)draw(structures.portal,0,0,z);if(routePhase((idx+1)*TILE)===section.end)draw(structures.portal,0,0,z+TILE);}else{draw(streetLamps[night?1:0],0,0,z);if(section.kind==='bridge'&&region!==3)draw(structures.bridge,0,0,z);}}if(qualityLevel)drawContactShadows();for(const car of traffic)if(car.z>-10&&car.z<235)drawTraffic(car);}
 const sceneryCache={trees:[],sky:{},road:null,vehicles:[]};
 function sprite(w,h){const a=document.createElement('canvas');a.width=w;a.height=h;return a;}
 function rng(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
@@ -1159,8 +1234,9 @@ function softwareScene(){
    const near=Math.max(1,z-step);
    for(const side of [-1,1])for(let j=widths.length-2;j>=0;j--){
     const a=side*widths[j],b=side*widths[j+1],p=(x,d)=>project(x,winterHeight(x,travel+d),d);
+    const frozen=routeSection(travel+z).kind==='bridge'&&j<3;
     const rocky=j>=4&&Math.sin((travel+z)*.065+j+side)>.35;
-    poly([p(a,z),p(b,z),p(b,near),p(a,near)],night?(rocky?'#5b6c7e':'#a2b2c0'):(rocky?'#a4afb5':j%2?'#e2e9eb':'#f0f4f5'));
+    poly([p(a,z),p(b,z),p(b,near),p(a,near)],frozen?(night?'#426b83':'#9ccbdc'):night?(rocky?'#5b6c7e':'#a2b2c0'):(rocky?'#a4afb5':j%2?'#e2e9eb':'#f0f4f5'));
    }
   }
  }
@@ -1172,6 +1248,10 @@ function softwareScene(){
   const x=side*6,b=Math.max(1.5,z-8),h=routeSection(travel+z).kind==='crest'?1.02:.8;
   poly([project(x,0,z),project(x,h,z),project(x,h,b),project(x,0,b)],night?'#3e4952':'#b8ab98');
   poly([project(x,h-.07,z),project(x,h,z),project(x,h,b),project(x,h-.07,b)],night?'#94a6ac':'#ebe3ce');continue;
+ }if(region===3&&routeSection(travel+z).kind==='bridge'){
+ const b=Math.max(1.5,z-8),x=side*6;
+ poly([project(x,0,z),project(x,.54,z),project(x,.54,b),project(x,0,b)],night?'#485764':'#abbcc2');
+ poly([project(x,.54,z),project(x,.69,z),project(x,.69,b),project(x,.54,b)],night?'#829eae':'#526c7b');continue;
  }if(inTunnel(travel+z))continue;const end=Math.max(1.5,z-8),x=side*(region===3?6.06:7.05);poly([project(x,.61,z),project(x,.76,z),project(x,.76,end),project(x,.61,end)],night?'#384651':'#b2b7b1');poly([project(x,.48,z),project(x,.61,z),project(x,.61,end),project(x,.48,end)],night?'#1b303a':'#58645f');}
  if(night){s.save();s.globalCompositeOperation='screen';for(const lamp of lampPositions(170)){const z=lamp.z,pts=[project(lamp.head-4,0,z+12),project(lamp.head+4,0,z+12),project(lamp.head+5,0,Math.max(1.5,z-11)),project(lamp.head-5,0,Math.max(1.5,z-11))];const [px,py]=project(lamp.head,0,z),r=Math.max(3,Math.min(W,6*f/z));s.save();s.beginPath();pts.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));s.closePath();s.clip();s.translate(px,py);s.scale(1,.5);const g=s.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'#ffce7885');g.addColorStop(.45,'#eaae4d35');g.addColorStop(1,'#eaae4d00');s.fillStyle=g;s.fillRect(-r,-r,2*r,2*r);s.restore();}s.restore();}
  if(region===4)for(let z=216-travel%12;z>1;z-=12){
@@ -1374,7 +1454,7 @@ path([[-235,-174],[-135,-137],[-48,-108],[0,-88]],'#202729',3);path([[235,-174],
 ellipse(0,-63,62,65,chrome);ellipse(0,-63,49,52,'#252d2c');ellipse(0,-63,44,46,'#131c1d');for(let i=0;i<=12;i++){const a=(-220+i*260/12)*Math.PI/180;const x=Math.cos(a),y=Math.sin(a);path([[x*36,-63+y*36],[x*42,-63+y*42]],i>9?'#e8a24c':'#e2e7da',i%2?1:2);}const a=(-220+clamp(speed/180,0,1)*260)*Math.PI/180;path([[0,-63],[Math.cos(a)*35,-63+Math.sin(a)*35]],'#e45c39',3);ellipse(0,-63,4,4,'#e8ece0');c.fillStyle='#d9e3df';c.font='bold 9px Arial';c.textAlign='center';c.fillText('KM/H',0,-44);if(night){ellipse(0,-63,43,45,'#0b213424');c.fillStyle='#e7c27c';c.fillText('KM/H',0,-44);}c.restore();
 if((keys[' ']||boostHeld)&&mode==='play'&&nitro>0){c.save();c.globalAlpha=.22;c.strokeStyle='#f4e9c8';c.lineWidth=1.6;for(let i=0;i<14;i++){let a=i*2.399,t=(travel*.08+i*.13)%1,x=W/2+Math.cos(a)*W*t,y=H*.43+Math.sin(a)*H*t;c.beginPath();c.moveTo(x,y);c.lineTo(x+(x-W/2)*.16,y+(y-H*.43)*.16);c.stroke();}c.restore();}}
 let fpsAvg=60,frameBudget=0,lastAdapt=0,resolutionScale=1,simAccumulator=0;
-function updateMap(){const map=$('minimap'),g=map.getContext('2d');if(!g)return;const w=map.width,h=map.height;g.clearRect(0,0,w,h);const point=a=>{if(region){const [x,,z]=sample(a*LOOP/(Math.PI*2)),b=regions[region].bounds;return [w*.5+(x-b.x)*b.scale,h*.5-(z-b.z)*b.scale]}const r=radial(a)/RADIUS;return [w*.5+Math.cos(a)*w*.32*r,h*.5+Math.sin(a)*h*.32*r];};g.lineWidth=6;g.strokeStyle='#182a2c';g.beginPath();for(let i=0;i<=240;i++){const p=point(i/240*Math.PI*2);i?g.lineTo(...p):g.moveTo(...p);}g.closePath();g.stroke();g.lineWidth=2.5;for(const section of ROUTE_SECTIONS){g.strokeStyle=isHydro(section)?(section.kind==='crest'?'#ffffff':section.kind==='tunnel'?'#ffa34a':'#38dce2'):section.kind==='tunnel'?'#e8bd72':section.kind==='bridge'||section.kind==='lake'?'#8cc9dc':'#b9f962';g.beginPath();const start=section.start/LOOP*Math.PI*2,end=section.end/LOOP*Math.PI*2;for(let i=0;i<=24;i++){const p=point(start+(end-start)*i/24);i?g.lineTo(...p):g.moveTo(...p);}g.stroke();}const p=point(routePhase(travel)/LOOP*Math.PI*2);g.fillStyle='#fff';g.beginPath();g.arc(...p,4,0,Math.PI*2);g.fill();$('routeLabel').textContent=regions[region].name+' · '+(isHydro(routeSection(travel))?'Dam & Reservoir · ':'')+routeZone(travel)+' · Lap '+(Math.floor(travel/LOOP)+1);$('routeProgress').textContent=(routePhase(travel)/1000).toFixed(2)+' / '+(LOOP/1000).toFixed(2)+' km';}
+function updateMap(){const map=$('minimap'),g=map.getContext('2d');if(!g)return;const w=map.width,h=map.height;g.clearRect(0,0,w,h);const point=a=>{if(region){const [x,,z]=sample(a*LOOP/(Math.PI*2)),b=regions[region].bounds;return [w*.5+(x-b.x)*b.scale,h*.5-(z-b.z)*b.scale]}const r=radial(a)/RADIUS;return [w*.5+Math.cos(a)*w*.32*r,h*.5+Math.sin(a)*h*.32*r];};g.lineWidth=6;g.strokeStyle='#182a2c';g.beginPath();for(let i=0;i<=240;i++){const p=point(i/240*Math.PI*2);i?g.lineTo(...p):g.moveTo(...p);}g.closePath();g.stroke();g.lineWidth=2.5;for(const section of ROUTE_SECTIONS){g.strokeStyle=isHydro(section)?(section.kind==='crest'?'#ffffff':section.kind==='tunnel'?'#ffa34a':'#38dce2'):section.kind==='tunnel'?'#e8bd72':section.kind==='bridge'||section.kind==='lake'||(region===3&&section.kind==='ice')?'#8cc9dc':'#b9f962';g.beginPath();const start=section.start/LOOP*Math.PI*2,end=section.end/LOOP*Math.PI*2;for(let i=0;i<=24;i++){const p=point(start+(end-start)*i/24);i?g.lineTo(...p):g.moveTo(...p);}g.stroke();}const p=point(routePhase(travel)/LOOP*Math.PI*2);g.fillStyle='#fff';g.beginPath();g.arc(...p,4,0,Math.PI*2);g.fill();$('routeLabel').textContent=regions[region].name+' · '+(isHydro(routeSection(travel))?'Dam & Reservoir · ':'')+routeZone(travel)+' · Lap '+(Math.floor(travel/LOOP)+1);$('routeProgress').textContent=(routePhase(travel)/1000).toFixed(2)+' / '+(LOOP/1000).toFixed(2)+' km';}
 function frame(t){const elapsed=last?Math.max(0,(t-last)/1000):0;last=t;const span=Math.min(.25,elapsed);if(mode==='play'){simAccumulator+=span;let n=0;while(simAccumulator>=1/60&&n++<15&&mode==='play'){update(1/60,t);simAccumulator-=1/60;}}else{simAccumulator=0;update(span,t);}
 updateAudio();const moving=mode==='play'||mode==='count'||(mode==='over'&&t-crashTime<850);
 if(moving&&elapsed>.002&&elapsed<.5){fpsAvg+=((1/elapsed)-fpsAvg)*.055;if(mode==='play'&&t-lastAdapt>3500){lastAdapt=t;if(fpsAvg<29&&resolutionScale>.69){resolutionScale=Math.max(.68,resolutionScale-.12);resize();}else if(fpsAvg>54&&resolutionScale<1){resolutionScale=Math.min(1,resolutionScale+.08);resize();}}}
