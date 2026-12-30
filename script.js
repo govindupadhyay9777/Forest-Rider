@@ -1254,20 +1254,55 @@ function studioDraw(){
  draw(room);for(const p of parts)draw(p.mesh);gl.uniform1f(loc.uShowroom,0);gl.uniform1f(loc.uBikeMode,0);gl.viewport(0,0,canvas.width,canvas.height);
 }
 function ReflectAvailable(){return qualityLevel>0&&reflectTarget?.ok}
+let studioRaster=null;
 function softwareStudio(q,view,parts,room){
- const g=soft;g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,W,H);g.save();g.beginPath();g.rect(q.x,q.y,q.w,q.h);g.clip();
- const bg=g.createLinearGradient(0,q.y,0,q.y+q.h);bg.addColorStop(0,'#1b292e');bg.addColorStop(.6,'#657174');bg.addColorStop(1,'#323e42');g.fillStyle=bg;g.fillRect(q.x,q.y,q.w,q.h);
- const cy=Math.cos(view.yaw),sy=Math.sin(view.yaw),cp=Math.cos(view.pitch),sp=Math.sin(view.pitch),f=q.h*.775;
- function project(x,y,z){x-=view.cam[0];y-=view.cam[1];z-=view.cam[2];const xx=x*cy+z*sy,zz=-x*sy+z*cy,d=zz*cp-y*sp;return [q.x+q.w/2+xx*f/d,q.y+q.h/2-(y*cp+zz*sp)*f/d,d]}
- function paint(data,cull=false){const tris=[];for(let i=0;i<data.length;i+=30){const pts=[0,10,20].map(j=>project(data[i+j],data[i+j+1],data[i+j+2]));if(pts.some(p=>p[2]<.08))continue;const normal=[0,1,2].map(j=>(data[i+3+j]+data[i+13+j]+data[i+23+j])/3),nl=Math.hypot(...normal)||1;for(let j=0;j<3;j++)normal[j]/=nl;
- if((cull||data[i+9]===9||data[i+9]===2||data[i+9]===6)&&normal.reduce((sum,n,j)=>sum+n*(view.cam[j]-data[i+j]),0)<=0)continue;
- const mat=data[i+9],metal=mat===3,paint=mat===9,lamp=mat===4&&data[i+6]<data[i+7]*1.7;
- const vv=view.cam.map((v,j)=>v-data[i+j]),len=Math.hypot(...vv)||1;
- const H=[-.43+vv[0]/len,.81+vv[1]/len,-.40+vv[2]/len],hl=Math.hypot(...H)||1;
- const spec=Math.pow(Math.max(0,normal.reduce((a,n,j)=>a+n*H[j]/hl,0)),paint?24:metal?16:6)*(paint?.52:metal?.30:.05);
- const lit=.40+.83*Math.max(0,normal[0]*-.43+normal[1]*.81-normal[2]*.40)+.25*Math.max(0,normal[0]*.6+normal[1]*.5+normal[2]*.6),exposure=lamp?(studioLights?1.8:.48):lit;
- const color=data.slice(i+6,i+9).map(v=>Math.min(255,Math.round((v*exposure+spec)*255)));tris.push({pts,d:pts.reduce((a,p)=>a+p[2],0)/3,color:'rgb('+color.join(',')+')'});}tris.sort((a,b)=>b.d-a.d);for(const t of tris){g.beginPath();t.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=t.color;g.fill();g.strokeStyle=t.color;g.lineWidth=.38;g.stroke();}}
- paint(room.data,true);const center=project(0,.014,0);for(let j=10;j>0;j--){g.beginPath();for(let k=0;k<=40;k++){const t=k/40*Math.PI*2,p=project(Math.cos(t)*(.23+j*.035),.016,Math.sin(t)*(1.05+j*.035));if(p[2]>.08)k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);}g.closePath();g.fillStyle='rgba(0,0,0,.038)';g.fill();}paint(parts.flatMap(p=>p.mesh.data));g.restore();
+ const g=soft;g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,W,H);
+ // CPU depth-tested rendering for browsers without WebGL. Cap pixel work
+ // independently of display resolution but interpolate normals and lighting.
+ const scale=Math.min(1,680/Math.max(q.w,q.h)),w=Math.max(1,Math.round(q.w*scale)),h=Math.max(1,Math.round(q.h*scale));
+ if(!studioRaster||studioRaster.w!==w||studioRaster.h!==h){
+  const surface=sprite(w,h),ctx=surface.getContext('2d');studioRaster={w,h,surface,ctx,img:ctx.createImageData(w,h),depth:new Float32Array(w*h)};
+ }
+ const {surface,ctx,img,depth}=studioRaster,pixels=img.data;depth.fill(Infinity);
+ for(let y=0;y<h;y++){const t=y/h,rr=26+Math.round(35*t),gg=38+Math.round(36*t),bb=42+Math.round(38*t);for(let x=0;x<w;x++){const k=(y*w+x)*4;pixels[k]=rr;pixels[k+1]=gg;pixels[k+2]=bb;pixels[k+3]=255;}}
+ const cy=Math.cos(view.yaw),sy=Math.sin(view.yaw),cp=Math.cos(view.pitch),sp=Math.sin(view.pitch),f=h*.775;
+ function vertex(data,i){
+  const mat=data[i+9],wx=data[i],wy=data[i+1],wz=data[i+2],x=wx-view.cam[0],y=wy-view.cam[1],z=wz-view.cam[2],xx=x*cy+z*sy,zz=-x*sy+z*cy;
+  const nx=data[i+3],ny=data[i+4],nz=data[i+5],vd=Math.hypot(x,y,z)||1;
+  const hx=-.43-x/vd,hy=.81-y/vd,hz=-.4-z/vd,hl=Math.hypot(hx,hy,hz)||1;
+  const paint=mat===9,metal=mat===3,shine=Math.pow(Math.max(0,(nx*hx+ny*hy+nz*hz)/hl),paint?30:metal?18:7)*(paint?.58:metal?.31:.04);
+  let light=.42+.83*Math.max(0,nx*-.43+ny*.81-nz*.4)+.24*Math.max(0,nx*.6+ny*.5+nz*.6);
+  if(mat===2)light*=.70;
+  if(mat===4)light=data[i+6]>data[i+7]*1.7?1.7:studioLights?1.9:.45;
+  if(mat===8)light=1.9;
+  if(mat===7)light=.78;
+  return {x:xx,y:y*cp+zz*sp,z:zz*cp-y*sp,wx,wz,mat,r:Math.min(255,(data[i+6]*light+shine)*255),g:Math.min(255,(data[i+7]*light+shine)*255),b:Math.min(255,(data[i+8]*light+shine)*255)};
+ }
+ function mix(a,b,t){const v={mat:a.mat};for(const k of ['x','y','z','wx','wz','r','g','b'])v[k]=a[k]+(b[k]-a[k])*t;return v;}
+ function raster(a,b,c){
+  const ax=w*.5+a.x*f/a.z,ay=h*.5-a.y*f/a.z,bx=w*.5+b.x*f/b.z,by=h*.5-b.y*f/b.z,cx=w*.5+c.x*f/c.z,cy=h*.5-c.y*f/c.z;
+  const area=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(area)<.0001)return;
+  const minX=Math.max(0,Math.floor(Math.min(ax,bx,cx))),maxX=Math.min(w-1,Math.ceil(Math.max(ax,bx,cx))),minY=Math.max(0,Math.floor(Math.min(ay,by,cy))),maxY=Math.min(h-1,Math.ceil(Math.max(ay,by,cy)));
+  if(minX>maxX||minY>maxY)return;
+  const ia=1/a.z,ib=1/b.z,ic=1/c.z,inv=1/area,floor=a.mat===7;
+  for(let yy=minY;yy<=maxY;yy++)for(let xx=minX;xx<=maxX;xx++){
+   const p=((by-cy)*(xx+.5-cx)+(cx-bx)*(yy+.5-cy))*inv;if(p<-.0001||p>1.0001)continue;
+   const t=((cy-ay)*(xx+.5-cx)+(ax-cx)*(yy+.5-cy))*inv,u=1-p-t;if(t<-.0001||u<-.0001)continue;
+   const z=1/(p*ia+t*ib+u*ic),idx=yy*w+xx;if(z>=depth[idx])continue;depth[idx]=z;
+   const A=p*ia*z,B=t*ib*z,C=u*ic*z;let shade=1,beam=0;
+   if(floor){const X=a.wx*A+b.wx*B+c.wx*C,Z=a.wz*A+b.wz*B+c.wz*C;
+    shade=1-.52*Math.exp(-Math.pow(X/.38,2)-Math.pow(Z/1.05,4));const seam=Math.min(Math.abs(X/2-Math.round(X/2)),Math.abs(Z/2-Math.round(Z/2)));if(seam<.004)shade*=.84;
+    if(studioLights&&Z>1&&Z<5)beam=25*Math.exp(-Math.pow(X/(.40+Z*.23),2))*(1-(Z-1)/4);
+   }
+   const k=idx*4;pixels[k]=(a.r*A+b.r*B+c.r*C)*shade+beam;pixels[k+1]=(a.g*A+b.g*B+c.g*C)*shade+beam*.92;pixels[k+2]=(a.b*A+b.b*B+c.b*C)*shade+beam*.70;
+  }
+ }
+ function drawData(data){for(let i=0;i<data.length;i+=30){let p=[vertex(data,i),vertex(data,i+10),vertex(data,i+20)];if(p.every(v=>v.z<.08))continue;
+   if(p.some(v=>v.z<.08)){const out=[];for(let j=0;j<p.length;j++){const a=p[j],b=p[(j+1)%p.length],inside=a.z>=.08,next=b.z>=.08;if(inside)out.push(a);if(inside!==next)out.push(mix(a,b,(.08-a.z)/(b.z-a.z)));}p=out;}
+   for(let j=1;j<p.length-1;j++)raster(p[0],p[j],p[j+1]);
+  }}
+ drawData(room.data);for(const p of parts)drawData(p.mesh.data);
+ ctx.putImageData(img,0,0);g.imageSmoothingEnabled=true;g.drawImage(surface,q.x,q.y,q.w,q.h);
 }
 // Screen-relative motion steering. Sensor values stay on the device.
 let tiltAuthorized=false,tiltState='off',controlMode='buttons',tiltZero=null,tiltValue=0,tiltAngle=null,tiltTimer=0,tiltRequest=0;

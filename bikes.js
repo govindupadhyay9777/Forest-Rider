@@ -70,7 +70,7 @@ window.ForestGarage = (() => {
    roundedBox(out,x,r+.12,z-.13,.055,.105,.12,sport?gold:engine,3,.018);
   }
  }
- for(const x of [-.12,.12]){tube(root,[x,.49,rear],[x,.62,.2],.032,trail?body:engine);tube(root,[x,.51,-.12],[x,.92,.37],.03,trail?body:steel);tube(root,[x,.51,-.12],[x,.90,-.46],.027,trail?body:steel);tube(fork,[x,r,front],[x,r+.30,front-.13],.029,steel,3,20);tube(fork,[x,r+.18,front-.08],[x,barY-.08,.42],.046,sport?gold:engine,3,20);tube(fork,[x,r+.18,front-.08],[x,r+.23,front-.10],.051,black,2,20);tube(root,[x,.61,-.18],[x,.43,rear],.029,steel);}
+ for(const x of [-.12,.12]){tube(root,[x,.49,rear],[x,.62,.2],.032,trail?body:engine);tube(root,[x,.51,-.12],[x,.92,.37],.035,trail?body:sport?engine:steel);tube(root,[x,.51,-.12],[x,.90,-.46],.035,trail?body:sport?engine:steel);tube(fork,[x,r,front],[x,r+.30,front-.13],.029,steel,3,20);tube(fork,[x,r+.18,front-.08],[x,barY-.08,.42],.046,sport?gold:engine,3,20);tube(fork,[x,r+.18,front-.08],[x,r+.23,front-.10],.051,black,2,20);tube(root,[x,.61,-.18],[x,.43,rear],sport?.043:.029,sport?engine:steel);}
  roundedBox(root,0,.42,0,.33,.34,.40,engine,3,.055);
  for(let i=0;i<8;i++)box(root,0,.49+i*.026,.025,.39,.012,.38,steel,3);
  for(const x of [-.17,.17]){tube(root,[x,.5,.12],[x,.32,.34],.043,steel);tube(root,[x,.32,.34],[x,.31,-.54],.037,steel);tube(root,[x,.31,-.54],[x,.43,-.95],.061,engine);}
@@ -103,10 +103,10 @@ window.ForestGarage = (() => {
  }
  
  shell(root,[[-.80,cruiser?.78:.94,.035,.014],[-.66,cruiser?.80:.95,.15,.045],[-.44,cruiser?.79:.925,.16,.038],[-.29,cruiser?.80:.93,.105,.035],[-.22,cruiser?.80:.94,.021,.01]],seat,0);
- shell(root,[[-1.03,cruiser?.79:.94,.015,.018],[-.91,cruiser?.80:.93,.115,.055],[-.72,cruiser?.77:.89,.16,.075],[-.59,cruiser?.75:.88,.09,.04]],body,paintMat);
- box(root,0,cruiser?.76:.87,-1.00,.22,.055,.04,rgb('#ff3626'),4);
+ shell(root,[[-1.03,cruiser?.79:sport?1.00:.94,.015,.018],[-.91,cruiser?.80:sport?.99:.93,.115,.055],[-.72,cruiser?.77:sport?.94:.89,.16,.075],[-.59,cruiser?.75:.88,.12,.05]],body,paintMat);
+ box(root,0,cruiser?.76:sport?.985:.87,-1.015,sport?.15:.22,.035,.025,rgb('#ff3626'),4);
  tube(root,[-.12,.56,-.55],[-.12,.84,-.39],.04,gold);tube(root,[.12,.56,-.55],[.12,.84,-.39],.04,gold);
- if(sport){for(const side of [-1,1]){
+ if(sport){shell(root,[[-.30,.84,.04,.03],[-.16,.84,.165,.10],[.04,.85,.20,.11],[.24,.83,.19,.10],[.42,.83,.15,.075],[.55,.83,.045,.023]],body,paintMat);for(const side of [-1,1]){
   // Tapered aero fairing with an integrated lower belly and dark intake.
   const x=side*(index===2?.17:index===4?.16:.15);
   shell(root,[[-.31,.55,.01,.025],[-.20,.59,.066,.15],[-.04,.60,.105,.22],[.17,.61,.115,.24],[.37,.64,.10,.195],[.55,.68,.052,.10],[.65,.75,.01,.02]],body,paintMat,x);

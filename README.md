@@ -135,3 +135,4 @@ Open Garage to inspect all eight original procedural motorcycle meshes in a real
 Run `node tests/studio.cjs` for geometry, framing, controls and customization regression checks.
 
 Motorcycle mesh upgrade: smooth-normal swept body surfaces, forged split spokes, rounded tyre profiles, tread strips, sculpted fairings and tank, angular headlamp geometry, smoked screens, twin-stage forks and clearcoat paint shading. The software renderer uses reduced tessellation for smoother interaction.
+The software 3D showroom now uses a depth buffer, near-plane clipping and interpolated lighting, instead of painter-sorted flat triangles.
