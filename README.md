@@ -124,3 +124,5 @@ Cold Desert uses a dedicated seamless procedural snow texture (albedo, roughness
 
 ### Evening mode and scenic backdrop
 Tap the sun/sunset/moon control to cycle Day → Evening → Night in any region. The setting is saved locally. Evening uses dusk sky colors, a lower warm directional sun, cooler shadow fill, and reduced-strength road and vehicle lighting; tunnels retain their existing illumination. All maps have more layered horizon detail, and Cold Desert includes additional hillside lodges, watchtowers, prayer flags and snow-covered outcrops placed outside the carriageway.
+
+Riverside City now has an open river horizon, with spaced waterfront skyline clusters on the sides, low ghat silhouettes, riverside trees and ferry details. The central driving sightline is free of background towers in all three lighting modes.

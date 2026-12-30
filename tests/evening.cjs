@@ -44,6 +44,24 @@ for(let i=0;i<90;i++)for(const side of [-1,1]){
   for(let j=0;j<m.length;j+=10)assert(side*m[j]>6.54);
  }
 }
+// City horizon paint commands must never put a tall silhouette over the
+// central road sightline. The low river contours and glints are intentional.
+for(const t of [0,1,2]){
+ chooseRegion(4);setTimeMode(t);
+ let sideRects=0,waterGlints=0;
+ const ctx={
+  fillRect(x,y,w,h){
+   assert([x,y,w,h].every(Number.isFinite));
+   if(x<684&&x+w>340){assert(y>=360,'Central horizon must remain open');waterGlints++}
+   else sideRects++;
+  },
+  beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){},
+  ellipse(x,y,rx,ry){assert(x+rx<340||x-rx>684)}
+ };
+ cityHorizon(ctx,night,evening,rng(195));
+ assert(sideRects>50&&waterGlints>=9);
+}
+console.log('City waterfront horizon: clear central view in all three lighting modes');
 console.log('15 region/time pairs, cycling, saved preference, tunnel rendering and roadside detail clearance passed');
 `);
 if(process.env.DUMP_SHADERS){fs.writeFileSync('/tmp/winter-vs',run('vs'));fs.writeFileSync('/tmp/winter-fs',run('fs'))}

@@ -1379,12 +1379,61 @@ function distantScenery(g,night,dusk,r){
    for(let j=0;j<3;j++){const a=j*2.094+variantAngle(i);g.beginPath();g.moveTo(x,y-13);g.lineTo(x+Math.cos(a)*12,y-13+Math.sin(a)*12);g.stroke()}
   }
  }
- if(region===4){
-  for(let i=0;i<6;i++){
-   const x=70+i*170,y=224+(i%3)*29;
-   g.strokeStyle=pick('#7d7f90','#77647b','#3d4b68');g.lineWidth=2;g.beginPath();g.moveTo(x,384);g.lineTo(x,y);g.lineTo(x+46,y);g.moveTo(x-20,y+9);g.lineTo(x+42,y+9);g.lineTo(x+42,y+30);g.stroke();
-   g.fillStyle=pick('#aeb0b8','#92828f','#32425a');g.fillRect(x-14,y+57,29,9);g.fillRect(x-6,y+49,12,8);
+}
+// A waterfront horizon, not a billboard of towers across the driving direction.
+// All tall silhouettes are confined to the outer thirds of the shared sky.
+function cityHorizon(g,night,dusk,r){
+ const pick=(day,evening,late)=>night?late:dusk?evening:day;
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ const shape=(pts,c)=>{g.fillStyle=c;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill()};
+ // Open, misty river horizon: low contours fade down into the clear centre.
+ for(let layer=0;layer<2;layer++){
+  const base=372+layer*5;
+  const points=[[0,384]];
+  for(let x=0;x<=1024;x+=8){
+   const edge=Math.min(1,Math.abs(x-512)/250);
+   points.push([x,base-edge*(7+layer*3+5*Math.sin(x*.024+layer)+3*Math.sin(x*.061))]);
   }
+  points.push([1024,384]);
+  shape(points,layer?pick('#9caba2','#b29890','#364c59'):pick('#bbc6bf','#c8aaa2','#455666'));
+ }
+ // Broken waterfront districts, mirrored in layout but not in building shape.
+ for(const side of [-1,1]){
+  const xAt=(x,w=0)=>side<0?x:1024-x-w;
+  for(let layer=0;layer<3;layer++)for(let x=0;x<303;){
+   const w=Math.min(22+Math.floor(r()*38),303-x);
+   const taper=Math.max(.15,1-x/335);
+   const h=17+(36+r()*105)*taper*(1-layer*.12),y=369-h+layer*3;
+   const ink=[pick('#b7b8b1','#b5a0a0','#38495e'),pick('#899b9d','#8b8792','#283b50'),pick('#697d82','#726f7a','#1c2e40')][layer];
+   const xx=xAt(x,w);
+   // gaps between blocks prevent a continuous wall
+   if(w>12&&r()>.18){
+    rect(xx,y,w,384-y,ink);
+    rect(xx+w*.22,y-4,w*.56,5,ink);
+    for(let j=y+7;j<369;j+=9)for(let k=xx+4;k<xx+w-4;k+=7)
+     rect(k,j,3,4,(night||dusk)&&r()<(night?.27:.16)?'#ffcd8b':'#43596055');
+   }
+   x+=w+8+Math.floor(r()*18);
+  }
+  // Low ghat steps, riverside tree canopies and small ferry shelters.
+  for(let i=0;i<5;i++){
+   const x=35+i*47,w=27+r()*14,xx=xAt(x,w),y=365+r()*5;
+   rect(xx,y,w,384-y,pick('#b6a68e','#a18b83','#48545a'));
+   for(let j=0;j<3;j++)rect(xx-j*1.5,y+j*3,w+j*3,1,pick('#d2c2a4','#c2a196','#647077'));
+   const tx=xAt(x+10),ty=y-5,h=6+r()*11;
+   rect(tx,ty-h*.5,2,h*.7,pick('#697768','#68636a','#374a51'));
+   g.fillStyle=pick('#849b8e','#827f78','#354b52');g.beginPath();g.ellipse(tx,ty-h*.6,h*.62,h*.43,0,0,Math.PI*2);g.fill();
+  }
+  const bx=xAt(250,39),by=373;
+  shape([[bx,by],[bx+39,by],[bx+33,by+5],[bx+7,by+5]],pick('#7b8c90','#8c7b80','#354754'));
+  rect(bx+9,by-7,21,7,pick('#c5c5b5','#c7aa92','#52646b'));
+  rect(bx+7,by-9,25,2,pick('#8d9f9f','#947b80','#465b6b'));
+  if(night||dusk)rect(bx+15,by-5,9,3,'#efbf7d');
+ }
+ // A thin glint of the distant river, low enough to keep the forward view open.
+ for(let i=0;i<9;i++){
+  const x=340+r()*344,y=378+r()*5;
+  rect(x,y,8+r()*25,.6,pick('#d1dfe0','#e8bcaa','#536e84'));
  }
 }
 function variantAngle(i){return .4+i*.8}
@@ -1409,18 +1458,7 @@ if(region===3){
   g.lineTo(side<0?372:652,384);g.closePath();g.fill();
  }
 }
-if(region===4){
- for(let layer=0;layer<3;layer++)for(let x=-1;x<1024;){
-  const w=12+Math.floor(r()*42),h=30+Math.floor(r()*110)+layer*10,y=280+layer*40-h;
-  const ink=(night?['#2d394d','#1b293e','#131d2a']:['#b7ac9f','#878d94','#646e78'])[layer];
-  g.fillStyle=ink;g.fillRect(x,y,w,384-y);g.fillRect(x+w*.25,y-6,w*.5,7);
-  if(r()<.12){g.fillRect(x,y-62,2,65);g.fillRect(x-18,y-55,69,3);g.fillRect(x+45,y-55,1,29)}
-  for(let j=y+6;j<376;j+=7)for(let k=x+4;k<x+w-4;k+=6){
-   g.fillStyle=(night||dusk)&&r()<(night?.27:.16)?'#ffd396':'#394b5b66';g.fillRect(k,j,3,4);
-  }
-  x+=w+Math.floor(r()*5);
- }
-}
+if(region===4)cityHorizon(g,night,dusk,r);
 distantScenery(g,night,dusk,r);sceneryCache.sky[key]=a;return a;}
 function syncSky(){if(!gpu)return;const sky=skySprite(night);if(typeof sky.toDataURL==='function')canvas.style.setProperty('--forest-sky','url("'+sky.toDataURL('image/png')+'")');}
 function roadSprite(){if(sceneryCache.road)return sceneryCache.road;const a=sprite(512,512),g=a.getContext('2d'),r=rng(198),img=g.createImageData(512,512);
