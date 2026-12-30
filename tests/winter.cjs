@@ -37,6 +37,8 @@ for(const section of ROUTE_SECTIONS.filter(s=>s.kind==='bridge'||s.kind==='tunne
  assert.equal(winterWindow(mid,section.kind),1);
  if(section.kind==='bridge')assert(winterHeight(25,mid)<-10);
 }
+// Snow uses dedicated material IDs, upward unit normals on the terrain
+// and a continuous raster grid at different quality settings.
 for(let q=0;q<3;q++){
  qualityLevel=q;
  for(let id=0;id<90;id++){
@@ -46,6 +48,14 @@ for(let q=0;q<3;q++){
    coldTile(a,routeSection(t).kind,side,id,pos);
    assert(a.length>0&&a.every(Number.isFinite));
    for(let i=0;i<a.length;i+=10)assert(side*a[i]>=6.54,'winter geometry in road');
+   const surface=[];winterSurface(surface,side,t);
+   let bright=0;
+   for(let i=0;i<surface.length;i+=10){
+    assert(surface[i+4]>0,'terrain normal must face up');
+    assert(Math.abs(Math.hypot(...surface.slice(i+3,i+6))-1)<1e-6);
+    if(surface[i+9]===2.3)bright++;
+   }
+   assert(bright>0,'dedicated snow surface required');
    for(const x of [6.55,8,12,17,24,34,46,60,77,94,116,139]){
     assert.equal(winterHeight(side*x,t+LOOP),winterHeight(side*x,t));
    }
@@ -63,7 +73,7 @@ for(let q=0;q<3;q++){
   travel=t+5;night=false;scene();night=true;scene();
  }
 }
-console.log('90 tiles × 3 quality settings: finite geometry, clearance, periodic terrain and fallback rendering calls passed');
+console.log('90 tiles × 3 quality settings: finite geometry, snow material, smooth unit normals, clearance, periodic terrain and fallback rendering calls passed');
 for(let bike=0;bike<models.length;bike++){
  selectedBike=bike;
  for(const side of [-1,1]){

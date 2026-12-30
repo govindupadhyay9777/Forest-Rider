@@ -118,3 +118,6 @@ Cold Desert keeps its 10.8 km loop and existing controls. Its terrain uses a con
 
 ### Cold Desert glacier expansion
 The existing 10.8 km loop now includes Frost Peak and Avalanche tunnels (840 m combined), Glacier River viaduct and Blue Glacier crossing (960 m combined), icy moraine fields, and winding cliffside passes. Bridge piers, frozen ravines, snow-covered tunnel overburden, concrete barriers and chevrons use the same road coordinates as traffic. Tunnel lights and minimap sections remain route-aligned.
+
+### Bright winter materials
+Cold Desert uses a dedicated seamless procedural snow texture (albedo, roughness and normal perturbations), cool diffuse winter light, selective snow exposure, smooth terrain normals, ploughed powder drifts, irregular snow-heavy pine branches and snowy roof eaves. Snowfall has layered flakes and stops inside tunnels. The basic renderer retains a simplified winter palette and geometry.
