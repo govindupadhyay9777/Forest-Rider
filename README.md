@@ -32,7 +32,7 @@ Forest Rider is an original first-person motorcycle racing game set on five loop
 
 Choose a map and **Buttons** or **Phone rotation** before starting a ride. During the ride, the HUD keeps only Settings and Pause. Settings contains graphics quality, day/evening/night, audio, fullscreen and steering controls. The preferred mode is saved locally. Buttons are the default and support swipe and keyboard steering too. Phone rotation hides the directional buttons once sensors are active; brake and nitro remain available. Allow motion access if prompted and hold the phone centered during the countdown. Use the Settings panel to switch modes or recalibrate phone rotation. If access is denied or motion data is unavailable, the game returns to button steering. Motion sensors require HTTPS and a compatible browser.
 
-Open Settings to change time of day, graphics quality, audio, fullscreen or steering mode. Every region has signaled cars and trucks that physically cross the rider’s path from left to right or right to left. Crossings begin close to the rider, so steer left or right to avoid them; the warning shows their direction. Regular lane traffic also approaches from straight ahead. Steering has a stronger lateral response and visible bike lean.
+Open Settings to change time of day, graphics quality, audio, fullscreen or steering mode. Cars and trucks travel along the highway, flash the rear turn signal, then change into an adjacent lane. Steer around them to avoid a collision; regular lane traffic remains in place.
 
 ## Run locally
 
@@ -135,4 +135,4 @@ Garage uses the full rider cockpit artwork as its main preview, with bike specif
 Run `node tests/studio.cjs` for geometry, framing, controls and customization regression checks.
 
 Motorcycle mesh upgrade: smooth-normal swept body surfaces, forged split spokes, rounded tyre profiles, tread strips, sculpted fairings and tank, angular headlamp geometry, smoked screens, twin-stage forks and clearcoat paint shading. The software renderer uses reduced tessellation for smoother interaction.
-All five regions include scheduled cars and trucks that physically drive across the rider’s path, alternating left-to-right and right-to-left after a direction-specific warning. Regular traffic continues to approach from straight ahead. Swept vehicle bounds trigger the existing crash flow.
+All five regions include cars and trucks that signal at the rear before moving between adjacent lanes on the highway. The rider can steer to avoid them, and swept vehicle bounds trigger the existing crash flow.
