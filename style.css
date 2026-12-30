@@ -337,3 +337,11 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
 #regions [data-region="3"]::before {
  background:linear-gradient(90deg,#061715e8,#0717116b 53%,transparent),url(winter-preview.webp) center / cover;
 }
+
+/* Three lighting modes, with compact live status and symbol-only toggle. */
+.time-name{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#f1f2e8;align-self:center;text-shadow:0 1px 4px #000a}
+#night[data-time=evening]{color:#ffd09b;background:#5f3a24b8;border-color:#ffbd79}
+#night[data-time=night]{color:#bcd9ff}
+#start.menu-evening .menu-art{filter:sepia(.23) saturate(1.12) brightness(.86)}
+#game:not([data-state=garage]) #world.evening{background-color:#7f706c}
+@media(max-width:720px){.time-name{display:none}}

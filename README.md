@@ -121,3 +121,6 @@ The existing 10.8 km loop now includes Frost Peak and Avalanche tunnels (840 m c
 
 ### Bright winter materials
 Cold Desert uses a dedicated seamless procedural snow texture (albedo, roughness and normal perturbations), cool diffuse winter light, selective snow exposure, smooth terrain normals, ploughed powder drifts, irregular snow-heavy pine branches and snowy roof eaves. Snowfall has layered flakes and stops inside tunnels. The basic renderer retains a simplified winter palette and geometry.
+
+### Evening mode and scenic backdrop
+Tap the sun/sunset/moon control to cycle Day → Evening → Night in any region. The setting is saved locally. Evening uses dusk sky colors, a lower warm directional sun, cooler shadow fill, and reduced-strength road and vehicle lighting; tunnels retain their existing illumination. All maps have more layered horizon detail, and Cold Desert includes additional hillside lodges, watchtowers, prayer flags and snow-covered outcrops placed outside the carriageway.
