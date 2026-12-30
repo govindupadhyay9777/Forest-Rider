@@ -318,3 +318,19 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
 #regions button:focus-visible,#regionOpen:focus-visible{outline:2px solid white;outline-offset:2px}
 @media(max-height:510px){#regions{padding:9px}#regions header{margin:0}#regions [data-region]{height:calc((95dvh - 82px)/3);min-height:64px;gap:2px;margin-top:6px}#regions strong{font-size:21px}#start #regionOpen{padding:5px 7px;font-size:11px}#regionOpen b{font-size:10px}}
 @media(max-width:480px){.collection-bar{gap:5px;padding-inline:7px}.collection-bar h2{font-size:16px}#start #regionOpen{font-size:11px}#regionOpen b{font-size:10px}}
+#regions{padding:clamp(10px,1.8vh,18px);scrollbar-width:thin;overscroll-behavior:contain}
+#regions [data-region]{height:clamp(89px,calc((94dvh - 132px)/5),152px);margin-top:7px;gap:3px}
+#regions [data-region]::before{background-size:100% 100%,100% 300%}
+#regions [data-region="3"]::before,#regions [data-region="4"]::before{background:linear-gradient(90deg,#061715f5,#07171185 50%,transparent),url(crossings.webp) center var(--pos,0%) / 100% 200%}
+#regions [data-region="4"]{--pos:100%}
+#regions strong{font-size:clamp(21px,3.8vh,34px)}
+#regions span{font-size:clamp(10px,1.55vh,13px)}
+#regions header{margin-bottom:6px}
+@media(orientation:landscape) and (max-height:600px){
+ #regions[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(94vw,880px)}
+ #regions header{grid-column:span 2;margin:0}
+ #regions [data-region]{height:max(72px,calc((94dvh - 80px)/3));margin:0}
+ #regions [data-region="0"]{grid-column:span 2;padding-inline:2%}
+ #regions [aria-pressed=true]::after{right:5px;top:5px;line-height:21px;width:21px;font-size:14px}
+ #regions strong{font-size:clamp(16px,3vw,22px)}
+}

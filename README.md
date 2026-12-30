@@ -2,7 +2,7 @@
 
 ![Forest Rider logo](logo.png)
 
-Forest Rider is an original first-person motorcycle racing game set on three looping highways. Dodge traffic, use nitro, and try to beat your personal best.
+Forest Rider is an original first-person motorcycle racing game set on five looping highways. Dodge traffic, use nitro, and try to beat your personal best.
 
 ## 🎮 Live game
 
@@ -103,5 +103,7 @@ Use **Choose Region** on the start screen or the map icon in the garage. Your se
 - **Alpine Loop** follows the original forest highway.
 - **Desert Highway** crosses dunes and red canyons with villages and petrol stations.
 - **Hill Station Roads** winds past hillside cafés, two bridges and two lit tunnels.
+- **Cold Desert** passes Himalayan villages, ice streams, tea stalls and snowy mountain passes.
+- **Riverside City** follows Kolkata-inspired ghats, two 840 m steel crossings, two flyovers and two illuminated tunnels.
 
 The two new routes integrate heading at one-metre intervals with half-lap symmetry. The renderer streams 120 m tiles and uploads a moving section of the road to WebGL. The Canvas fallback uses simpler scenery. The region cards use illustrative artwork.
