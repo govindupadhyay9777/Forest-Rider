@@ -92,15 +92,18 @@ float G(float nv,float r){float k=(r+1.)*(r+1.)/8.;return nv/max(nv*(1.-k)+k,.00
 void main(){
 if(uShowroom>.5){
  vec3 n=normalize(vN),V=normalize(uCam-vPos),base=vCol;
- float metal=(vMat>2.5&&vMat<3.5)?1.:0.;
- float rough=metal>.5?.24:.68;
+ float paint=vMat>8.5?1.:0.;float metal=(vMat>2.5&&vMat<3.5)?1.:0.;
+ float rough=paint>.5?.18:metal>.5?.24:.68;
  if(vMat>5.5&&vMat<6.5){float weave=mod(floor(vLocal.x*160.)+floor(vLocal.y*160.)+floor(vLocal.z*160.),2.);base*=.67+.33*weave;rough=.43;}
  vec3 R=reflect(-V,n),L=normalize(vec3(-2.,4.,-2.)-vPos);
  float key=max(dot(n,L),0.),fill=max(dot(n,normalize(vec3(3.,2.,3.)-vPos)),0.);
  float rim=max(dot(n,normalize(vec3(0.,3.,5.)-vPos)),0.);
  vec3 H=normalize(V+L);float highlight=pow(max(dot(n,H),0.),mix(15.,85.,metal));
  float strips=pow(max(0.,1.-abs(R.x-.5)),18.)*smoothstep(-.1,.6,R.y)+pow(max(0.,1.-abs(R.z+.52)),18.)*smoothstep(-.1,.7,R.y);
- vec3 col=base*(.40+key*.92+fill*.43+rim*.38)+vec3(.90,.95,1.)*(highlight*(.14+metal*.54)+strips*(.07+metal*.36));
+ vec3 col=base*(.34+key*.96+fill*.36+rim*.39)+vec3(.90,.95,1.)*(highlight*(.12+metal*.54+paint*.45)+strips*(.05+metal*.36+paint*.36));
+ if(paint>.5){float fresnel=pow(1.-max(dot(n,V),0.),4.);col+=vec3(.60,.74,.80)*fresnel*.20;col+=base*pow(max(dot(n,normalize(vec3(.4,.8,-.2))),0.),9.)*.19;}
+ if(vMat>1.5&&vMat<2.5)col*=.67;
+
  if(vMat>6.5&&vMat<7.5){ // polished concrete
   float line=min(abs(fract(vPos.x*.5+.5)-.5),abs(fract(vPos.z*.5+.5)-.5));
   float grain=texture2D(uSurface,vPos.xz*.34).r;
@@ -112,7 +115,7 @@ if(uShowroom>.5){
   if(uStudioReflect>.5&&uReflection<.5){vec4 ref=texture2D(uPlanar,gl_FragCoord.xy/uResolution);col=mix(col,ref.rgb,ref.a*.24);}
  }
  if(vMat>=4.&&vMat<4.15)col=base*(vCol.r>vCol.g*1.7?1.65:0.48+2.8*uStudioLamp);
- if(vMat>7.5)col=base*2.1;
+ if(vMat>7.5&&vMat<8.5)col=base*2.1;
  gl_FragColor=vec4(clamp(pow(max(col,0.),vec3(.87)),0.,1.),1.);return;
 }
 if(uReflection>1.5&&(vMat>4.15||vPos.y> -2.6))discard;
@@ -1194,10 +1197,10 @@ studioStage.addEventListener('pointermove',e=>{const old=studioPointers.get(e.po
 for(const event of ['pointerup','pointercancel','lostpointercapture'])studioStage.addEventListener(event,e=>studioPointers.delete(e.pointerId));
 studioStage.addEventListener('wheel',e=>{if(mode==='garage'){e.preventDefault();studioAdjust(0,0,Math.exp(-e.deltaY*.0015));}},{passive:false});
 function studioMeshes(){
- const key=selectedBike+'|'+chosenPaint()+'|'+chosenDesign();if(studioParts&&studioKey===key)return studioParts;
+ const key=selectedBike+'|'+chosenPaint()+'|'+chosenDesign()+'|'+qualityLevel;if(studioParts&&studioKey===key)return studioParts;
  if(studioParts&&gpu)for(const p of studioParts)gl.deleteBuffer(p.mesh.buffer);
  const makeMesh=a=>gpu?mesh(a):{data:a,count:a.length/10};
- studioParts=garage.make(selectedBike,chosenPaint(),{rgb,box,roundedBox,mesh:makeMesh,quad,tri},chosenDesign());studioKey=key;return studioParts;
+ studioParts=garage.make(selectedBike,chosenPaint(),{rgb,box,roundedBox,mesh:makeMesh,quad,tri,detail:!!gpu&&qualityLevel>0},chosenDesign());studioKey=key;return studioParts;
 }
 function studioArchitecture(){
  if(studioRoom)return studioRoom;
@@ -1218,16 +1221,24 @@ function studioArchitecture(){
   box(m,side*7.65,.11,0,.16,.13,15,trim);
   box(m,0,.11,side*7.65,15,.13,.16,trim);
  }
- box(m,0,4.6,0,16,.10,16,dark);
+ box(m,0,6.0,0,16,.10,16,dark);
  for(let x=-6;x<=6;x+=3){box(m,x,4.48,0,.55,.10,13,light,8);box(m,x+.48,4.46,0,.08,.14,13,trim);}
  // Low equipment benches against the walls rather than around the bike.
  for(const side of [-1,1]){box(m,side*6.8,0,3,1.05,.82,2.9,dark,3);box(m,side*6.8,.82,3,1.15,.10,3.0,trim,3);}
  studioRoom=gpu?mesh(m):{data:m,count:m.length/10};return studioRoom;
 }
 function studioCamera(q){
- const aspect=Math.max(.2,q.w/q.h),model=selectedModel(),radius=model.form===3?1.49:1.36;
+ const aspect=Math.max(.2,q.w/q.h),model=selectedModel();
  if(studioAngle==='cockpit')return {yaw:0,pitch:.40,cam:[0,1.46,-.63],aspect};
- const d=Math.max(2.5,radius*Math.sqrt(1+Math.pow(1.55/Math.min(1,aspect),2))*1.13)/studioZoom;
+ // Fit a conservative motorcycle envelope for the chosen orbit angle, rather
+ // than leaving a wide empty border around the side profile.
+ const cy=Math.cos(studioYaw),sy=Math.sin(studioYaw),cp=Math.cos(studioPitch),sp=Math.sin(studioPitch);
+ let fit=2.08;const halfX=model.form===3?.62:.56,halfZ=model.form===3?1.27:1.20;
+ for(const x of [-halfX,halfX])for(const y of [-.67,.88])for(const z of [-halfZ,halfZ]){
+  const xx=x*cy+z*sy,zz=-x*sy+z*cy,yy=y*cp+zz*sp,depth=zz*cp-y*sp;
+  fit=Math.max(fit,Math.abs(xx)*1.55/(aspect*.80)-depth,Math.abs(yy)*1.55/.80-depth);
+ }
+ const d=fit/studioZoom;
  return {yaw:studioYaw,pitch:studioPitch,cam:[Math.sin(studioYaw)*Math.cos(studioPitch)*d,.67+Math.sin(studioPitch)*d,-Math.cos(studioYaw)*Math.cos(studioPitch)*d],aspect};
 }
 function studioDraw(){
@@ -1248,7 +1259,14 @@ function softwareStudio(q,view,parts,room){
  const bg=g.createLinearGradient(0,q.y,0,q.y+q.h);bg.addColorStop(0,'#1b292e');bg.addColorStop(.6,'#657174');bg.addColorStop(1,'#323e42');g.fillStyle=bg;g.fillRect(q.x,q.y,q.w,q.h);
  const cy=Math.cos(view.yaw),sy=Math.sin(view.yaw),cp=Math.cos(view.pitch),sp=Math.sin(view.pitch),f=q.h*.775;
  function project(x,y,z){x-=view.cam[0];y-=view.cam[1];z-=view.cam[2];const xx=x*cy+z*sy,zz=-x*sy+z*cy,d=zz*cp-y*sp;return [q.x+q.w/2+xx*f/d,q.y+q.h/2-(y*cp+zz*sp)*f/d,d]}
- function paint(data,cull=false){const tris=[];for(let i=0;i<data.length;i+=30){const pts=[0,10,20].map(j=>project(data[i+j],data[i+j+1],data[i+j+2]));if(pts.some(p=>p[2]<.08))continue;const normal=data.slice(i+3,i+6);if(cull&&normal.reduce((sum,n,j)=>sum+n*(view.cam[j]-data[i+j]),0)<=0)continue;const lit=.42+.55*Math.max(0,normal[0]*-.4+normal[1]*.8-normal[2]*.4)+.19*Math.max(0,normal[2]);const lamp=data[i+9]===4&&data[i+6]<data[i+7]*1.7,exposure=lamp?(studioLights?1.8:.48):lit;const color=data.slice(i+6,i+9).map(v=>Math.min(255,Math.round(v*exposure*255)));tris.push({pts,d:pts.reduce((a,p)=>a+p[2],0)/3,color:'rgb('+color.join(',')+')'});}tris.sort((a,b)=>b.d-a.d);for(const t of tris){g.beginPath();t.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=t.color;g.fill();g.strokeStyle=t.color;g.lineWidth=.38;g.stroke();}}
+ function paint(data,cull=false){const tris=[];for(let i=0;i<data.length;i+=30){const pts=[0,10,20].map(j=>project(data[i+j],data[i+j+1],data[i+j+2]));if(pts.some(p=>p[2]<.08))continue;const normal=[0,1,2].map(j=>(data[i+3+j]+data[i+13+j]+data[i+23+j])/3),nl=Math.hypot(...normal)||1;for(let j=0;j<3;j++)normal[j]/=nl;
+ if((cull||data[i+9]===9||data[i+9]===2||data[i+9]===6)&&normal.reduce((sum,n,j)=>sum+n*(view.cam[j]-data[i+j]),0)<=0)continue;
+ const mat=data[i+9],metal=mat===3,paint=mat===9,lamp=mat===4&&data[i+6]<data[i+7]*1.7;
+ const vv=view.cam.map((v,j)=>v-data[i+j]),len=Math.hypot(...vv)||1;
+ const H=[-.43+vv[0]/len,.81+vv[1]/len,-.40+vv[2]/len],hl=Math.hypot(...H)||1;
+ const spec=Math.pow(Math.max(0,normal.reduce((a,n,j)=>a+n*H[j]/hl,0)),paint?24:metal?16:6)*(paint?.52:metal?.30:.05);
+ const lit=.40+.83*Math.max(0,normal[0]*-.43+normal[1]*.81-normal[2]*.40)+.25*Math.max(0,normal[0]*.6+normal[1]*.5+normal[2]*.6),exposure=lamp?(studioLights?1.8:.48):lit;
+ const color=data.slice(i+6,i+9).map(v=>Math.min(255,Math.round((v*exposure+spec)*255)));tris.push({pts,d:pts.reduce((a,p)=>a+p[2],0)/3,color:'rgb('+color.join(',')+')'});}tris.sort((a,b)=>b.d-a.d);for(const t of tris){g.beginPath();t.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=t.color;g.fill();g.strokeStyle=t.color;g.lineWidth=.38;g.stroke();}}
  paint(room.data,true);const center=project(0,.014,0);for(let j=10;j>0;j--){g.beginPath();for(let k=0;k<=40;k++){const t=k/40*Math.PI*2,p=project(Math.cos(t)*(.23+j*.035),.016,Math.sin(t)*(1.05+j*.035));if(p[2]>.08)k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);}g.closePath();g.fillStyle='rgba(0,0,0,.038)';g.fill();}paint(parts.flatMap(p=>p.mesh.data));g.restore();
 }
 // Screen-relative motion steering. Sensor values stay on the device.
