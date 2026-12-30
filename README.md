@@ -30,9 +30,9 @@ Forest Rider is an original first-person motorcycle racing game set on five loop
 | Nitro | Space | Lightning icon |
 | Pause | P / pause icon | Pause icon |
 
-Choose **Buttons** or **Phone rotation** on the start screen or in the pause menu. The preferred mode is saved locally. Buttons are the default and support swipe and keyboard steering too. Phone rotation hides the directional buttons once sensors are active; brake and nitro remain available. Allow motion access if prompted and hold the phone centered during the countdown. Tap the rotating-phone icon to switch modes, or the crosshair to recalibrate. If access is denied or motion data is unavailable, the game returns to button steering. Motion sensors require HTTPS and a compatible browser.
+Choose a map and **Buttons** or **Phone rotation** before starting a ride. During the ride, the HUD keeps only Settings and Pause. Settings contains graphics quality, day/evening/night, audio, fullscreen and steering controls. The preferred mode is saved locally. Buttons are the default and support swipe and keyboard steering too. Phone rotation hides the directional buttons once sensors are active; brake and nitro remain available. Allow motion access if prompted and hold the phone centered during the countdown. Use the Settings panel to switch modes or recalibrate phone rotation. If access is denied or motion data is unavailable, the game returns to button steering. Motion sensors require HTTPS and a compatible browser.
 
-Tap the moon/sun icon to change time of day, the cube to switch graphics quality, and the speaker to mute audio.
+Open Settings to change time of day, graphics quality, audio, fullscreen or steering mode. Riverside City adds signaled lateral traffic at marked avenues; slow down when the CROSS TRAFFIC warning appears.
 
 ## Run locally
 
@@ -128,11 +128,11 @@ Tap the sun/sunset/moon control to cycle Day → Evening → Night in any region
 Riverside City now has an open river horizon, with spaced waterfront skyline clusters on the sides, low ghat silhouettes, riverside trees and ferry details. The central driving sightline is free of background towers in all three lighting modes.
 
 
-### Interactive motorcycle studio
+### Rider-view garage and ride settings
 
-Open Garage to inspect all eight original procedural motorcycle meshes in a real-time studio. Drag/swipe to orbit horizontally or vertically, use a mouse wheel or two-finger pinch to zoom, and choose 3/4, front, side, rear or cockpit camera presets. Idle rotation respects reduced-motion preferences. Paint and finish change the actual mesh and remain saved per motorcycle. The studio includes a headlight toggle, a short synthesized engine preview, a horizontal selector and a fullscreen inspection layout (exit with Escape or the expand button). The polished floor uses a reflected mesh pass on medium/high graphics and an analytic contact shadow. Devices lacking WebGL use a slower simplified software-projected 3D view. The motorcycles are detailed procedural assets, not licensed production-quality motorcycle scans.
+Garage uses the full rider cockpit artwork as its main preview, with bike specifications, paint and finish controls in a compact side panel and all eight bikes in a horizontal carousel. Bike, paint and finish selections are saved locally. The selected map and steering mode are chosen before starting. In a ride, the two top HUD buttons open Settings and Pause; Settings groups graphics quality, day/evening/night lighting, audio, fullscreen and steering controls.
 
 Run `node tests/studio.cjs` for geometry, framing, controls and customization regression checks.
 
 Motorcycle mesh upgrade: smooth-normal swept body surfaces, forged split spokes, rounded tyre profiles, tread strips, sculpted fairings and tank, angular headlamp geometry, smoked screens, twin-stage forks and clearcoat paint shading. The software renderer uses reduced tessellation for smoother interaction.
-The software 3D showroom now uses a depth buffer, near-plane clipping and interpolated lighting, instead of painter-sorted flat triangles.
+Riverside City includes scheduled crossing traffic on its avenue sections. Cars, buses, taxis and trucks move across the road only after a clear junction warning; swept vehicle bounds trigger the existing crash flow.
