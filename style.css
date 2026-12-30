@@ -334,3 +334,6 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
  #regions [aria-pressed=true]::after{right:5px;top:5px;line-height:21px;width:21px;font-size:14px}
  #regions strong{font-size:clamp(16px,3vw,22px)}
 }
+#regions [data-region="3"]::before {
+ background:linear-gradient(90deg,#061715e8,#0717116b 53%,transparent),url(winter-preview.webp) center / cover;
+}

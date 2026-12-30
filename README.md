@@ -103,7 +103,7 @@ Use **Choose Region** on the start screen or the map icon in the garage. Your se
 - **Alpine Loop** follows the original forest highway.
 - **Desert Highway** crosses dunes and red canyons with villages and petrol stations.
 - **Hill Station Roads** winds past hillside cafés, two bridges and two lit tunnels.
-- **Cold Desert** passes Himalayan villages, ice streams, tea stalls and snowy mountain passes.
+- **Cold Desert** follows a 10.8 km snowy valley highway with irregular side mountains, chalets, snow-laden pines, wet asphalt and occasional police traffic.
 - **Riverside City** follows Kolkata-inspired ghats, two 840 m steel crossings, two flyovers and three illuminated tunnels.
 
 The two new routes integrate heading at one-metre intervals with half-lap symmetry. The renderer streams 120 m tiles and uploads a moving section of the road to WebGL. The Canvas fallback uses simpler scenery. The region cards use illustrative artwork.
@@ -111,3 +111,7 @@ The two new routes integrate heading at one-metre intervals with half-lap symmet
 ### Dam & Reservoir
 
 Choose Riverside City and follow the first steel crossing. At 0.96 km the 2.88 km stage begins. Climb past the hydro works, follow the reservoir, cross the 600 m crest, then enter the 480 m cliff tunnel. The spillway descent and promenade return to Market Avenue at 3.84 km. The minimap marks the approach and descent in turquoise, the crest in white and tunnels in amber. The 12 m carriageway retains the game's three traffic lanes.
+
+### Winter highway upgrade
+
+Cold Desert keeps its 10.8 km loop and existing controls. Its terrain uses a continuous periodic height field outside the carriageway, with a gentler centreline, snowbanks, alpine houses, snowy pines and utility lines. Police cars appear as ordinary traffic with roof lights. All winter vehicles share a smooth cruise-speed cycle to keep the spawn spacing stable. High quality adds wet-road reflections and more snowfall/spray. The Canvas fallback uses projected side terrain and simplified props. Run `node tests/winter.cjs` to check terrain clearance, the loop, traffic and collisions.
