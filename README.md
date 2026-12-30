@@ -32,7 +32,7 @@ Forest Rider is an original first-person motorcycle racing game set on five loop
 
 Choose a map and **Buttons** or **Phone rotation** before starting a ride. During the ride, the HUD keeps only Settings and Pause. Settings contains graphics quality, day/evening/night, audio, fullscreen and steering controls. The preferred mode is saved locally. Buttons are the default and support swipe and keyboard steering too. Phone rotation hides the directional buttons once sensors are active; brake and nitro remain available. Allow motion access if prompted and hold the phone centered during the countdown. Use the Settings panel to switch modes or recalibrate phone rotation. If access is denied or motion data is unavailable, the game returns to button steering. Motion sensors require HTTPS and a compatible browser.
 
-Open Settings to change time of day, graphics quality, audio, fullscreen or steering mode. Every region has signaled cars and trucks that physically cross the rider’s path from left to right or right to left. The warning shows the crossing direction. Regular lane traffic also approaches from straight ahead.
+Open Settings to change time of day, graphics quality, audio, fullscreen or steering mode. Every region has signaled cars and trucks that physically cross the rider’s path from left to right or right to left. Crossings begin close to the rider, so steer left or right to avoid them; the warning shows their direction. Regular lane traffic also approaches from straight ahead. Steering has a stronger lateral response and visible bike lean.
 
 ## Run locally
 
