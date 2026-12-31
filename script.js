@@ -263,7 +263,8 @@ const loc={};for(const name of ['aPos','aNormal','aColor','aMat','aInstance'])lo
 gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
 const inst=gpu?gl.getExtension('ANGLE_instanced_arrays'):null;const anis=gpu?(gl.getExtension('EXT_texture_filter_anisotropic')||gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic')):null;
 const mobileDevice=matchMedia('(pointer:coarse)').matches;
-let qualityLevel=mobileDevice?0:2,quality=qualityLevel>0,reflectTarget=null,rideReflections=true;
+// High is the only exposed graphics preset, including on mobile.
+let qualityLevel=2,quality=true,reflectTarget=null;
 function texture(w,h,pixels,repeat=true){const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);if(repeat){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(anis)gl.texParameterf(gl.TEXTURE_2D,anis.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(anis.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}return tex;}
 // Periodic multi-scale value noise for a seamless snow albedo, roughness
 // and tiny normal perturbations, generated once rather than every frame.
@@ -1390,10 +1391,22 @@ function reset(){visualLean=0;visualBounce=0;visualPitch=0;visualPrevSpeed=72;si
  if(region>=3)for(const vehicle of traffic)vehicle.v=18;
 }
 function begin(){calibrateTilt();pending=false;$('rotate').classList.add('hidden');$('start').classList.add('hidden');$('result').classList.add('hidden');reset();mode='count';lastCue=0;setState();countEnd=performance.now()+2700;$('count').classList.remove('hidden');playFx('countdown-full',.68);}
-async function landscape(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch{}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch{}}
+function fullscreenActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+function fullscreenUI(){const active=fullscreenActive(),label=active?'Exit fullscreen':'Enter fullscreen';for(const id of ['menuFullscreen','fullscreen']){const button=$(id);button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',label);button.title=label;}$('fullscreenState').textContent=active?'On':'Off';const path=$('menuFullscreen').querySelector('path');if(path)path.setAttribute('d',active?'M3 9h6V3m12 6h-6V3M3 15h6v6m12-6h-6v6':'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6');}
+async function landscape(){
+ try{if(!fullscreenActive()){const el=document.documentElement,request=el.requestFullscreen||el.webkitRequestFullscreen;if(request)await request.call(el);}}catch{}
+ try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch{}
+ fullscreenUI();return fullscreenActive();
+}
+async function toggleFullscreen(){
+ if(fullscreenActive()){try{const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit)await exit.call(document);screen.orientation?.unlock?.();}catch{}}
+ else if(!await landscape())tiltNotice('Fullscreen is unavailable in this browser. Try opening Forest Rider in Chrome.');
+ fullscreenUI();
+}
+document.addEventListener('fullscreenchange',fullscreenUI);document.addEventListener('webkitfullscreenchange',fullscreenUI);
 async function requestStart(){if(pending)return;const displayRequest=landscape();if(controlMode==='tilt')enableTilt();initAudio();say('Ready');pending=true;$('start').classList.add('hidden');$('result').classList.add('hidden');if(portrait()){$('rotate').classList.remove('hidden');await displayRequest;if(!portrait()&&pending)begin();}else begin();}
 $('startBtn').onclick=requestStart;$('retry').onclick=requestStart;
-$('rotateBtn').onclick=async()=>{await landscape();if(!portrait()&&pending)begin();};$('portraitBtn').onclick=()=>{allowPortrait=true;begin();};$('fullscreen').onclick=async()=>{if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}}else await landscape();};
+$('rotateBtn').onclick=async()=>{await landscape();if(!portrait()&&pending)begin();};$('portraitBtn').onclick=()=>{allowPortrait=true;begin();};$('fullscreen').onclick=$('menuFullscreen').onclick=toggleFullscreen;
 function setState(){ $('game').dataset.state=mode;renderDirty=true; }
 function formatTime(t){const sec=Math.floor(Math.max(0,t));return Math.floor(sec/60).toString().padStart(2,'0')+':'+(sec%60).toString().padStart(2,'0');}
 function pauseRide(){if(mode!=='play'&&mode!=='count')return;pauseFrom=mode;if(mode==='count')countRemaining=Math.max(0,countEnd-performance.now());mode='paused';setState();release();$('count').classList.add('hidden');$('pauseDistance').textContent=(travel/1000).toFixed(2)+' km';$('pauseTime').textContent=formatTime(rideTime);$('pauseMenu').classList.remove('hidden');$('resume').focus({preventScroll:true});if('speechSynthesis' in window)speechSynthesis.cancel();}
@@ -1443,7 +1456,7 @@ if(spawn<=0){
 }}
 function riderGarageDraw(){const q=garageLayout||{x:0,y:0,w:W,h:H},oldW=W,oldH=H;c.save();c.translate(q.x,q.y);W=q.w;H=q.h;c.clearRect(0,0,W,H);const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#172222');bg.addColorStop(.58,'#394942');bg.addColorStop(1,'#10191a');c.fillStyle=bg;c.fillRect(0,0,W,H);if(cockpitReady)photographicCockpit(true);else{c.fillStyle='#d9e8d7';c.font='800 18px Arial';c.textAlign='center';c.fillText('RIDER VIEW',W*.62,H*.18);}W=oldW;H=oldH;c.restore();}
 function rideCamera(){const now=performance.now(),impact=mode==='over'?Math.max(0,1-(now-crashTime)/500):0;return {lean:visualLean*.12+Math.sin(now*.045)*.025*impact,pitch:.054-grade()*.87+visualPitch+visualBounce*.003+Math.sin(now*.06)*.014*impact,height:1.66+visualBounce*.012};}
-function scene(){if(mode==='garage')return;if(!gpu){softwareScene();return;}gl.uniform1f(loc.uShowroom,0);gl.uniform1f(loc.uBikeMode,0);uploadRoad();gl.uniform1f(loc.uRoute,routePhase(travel));const {lean,pitch,height}=rideCamera();gl.uniform1f(loc.uNight,night?1:0);gl.uniform1f(loc.uEvening,evening?1:0);gl.uniform1f(loc.uTravel,routePhase(travel));gl.uniform1f(loc.uLampTravel,travel%LAMP_SPACE);gl.uniform4fv(loc['uCarLights[0]'],vehicleLightData());gl.uniform1f(loc.uAspect,Math.max(.3,W/H));gl.uniform4f(loc.uView,Math.cos(pitch),Math.sin(pitch),Math.cos(lean),Math.sin(lean));gl.uniform3f(loc.uCam,playerX,height,0);const base=Math.floor(travel/TILE),offset=travel%TILE;const reflected=qualityLevel===2&&reflectTarget?.ok&&rideReflections;
+function scene(){if(mode==='garage')return;if(!gpu){softwareScene();return;}gl.uniform1f(loc.uShowroom,0);gl.uniform1f(loc.uBikeMode,0);uploadRoad();gl.uniform1f(loc.uRoute,routePhase(travel));const {lean,pitch,height}=rideCamera();gl.uniform1f(loc.uNight,night?1:0);gl.uniform1f(loc.uEvening,evening?1:0);gl.uniform1f(loc.uTravel,routePhase(travel));gl.uniform1f(loc.uLampTravel,travel%LAMP_SPACE);gl.uniform4fv(loc['uCarLights[0]'],vehicleLightData());gl.uniform1f(loc.uAspect,Math.max(.3,W/H));gl.uniform4f(loc.uView,Math.cos(pitch),Math.sin(pitch),Math.cos(lean),Math.sin(lean));gl.uniform3f(loc.uCam,playerX,height,0);const base=Math.floor(travel/TILE),offset=travel%TILE;const reflected=qualityLevel===2&&reflectTarget?.ok;
 if(reflected){gl.bindFramebuffer(gl.FRAMEBUFFER,reflectTarget.fb);gl.viewport(0,0,reflectTarget.w,reflectTarget.h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc.uReflection,1);gl.uniform1f(loc.uQuality,0);gl.uniform2f(loc.uResolution,reflectTarget.w,reflectTarget.h);bindMaps(true);for(const car of traffic)if(car.z>-10&&car.z<235)drawTraffic(car);for(let j=0;j<=1;j++){const section=routeSection((base+j)*TILE),z=j*TILE-offset;drawTrees(terrainFor(base+j),z);
  if(section.kind==='crest'||(section.kind==='shore'&&routePhase((base+j)*TILE)===1440)){
   gl.uniform1f(loc.uReflection,2);draw(terrainFor(base+j),0,0,z);gl.uniform1f(loc.uReflection,1);
@@ -1957,7 +1970,7 @@ function updateMap(){const map=$('minimap'),g=map.getContext('2d');if(!g)return;
 function frame(t){const elapsed=last?Math.max(0,(t-last)/1000):0;last=t;const span=Math.min(.25,elapsed);if(mode==='play'){simAccumulator+=span;let n=0;while(simAccumulator>=1/60&&n++<15&&mode==='play'){update(1/60,t);simAccumulator-=1/60;}}else{simAccumulator=0;update(span,t);}
 const motionEase=1-Math.exp(-span*7.5),leanTarget=mode==='play'?clamp(steer+bend()*.9,-1.35,1.35):0,pace=clamp(speed/150,0,1),bounceTarget=mode==='play'?(Math.sin(travel*.21)*.72+Math.sin(travel*.71)*.22)*pace:0,accel=mode==='play'&&span>0?(speed-visualPrevSpeed)/span:0;visualPrevSpeed=speed;visualLean+=(leanTarget-visualLean)*motionEase;visualBounce+=(bounceTarget-visualBounce)*(1-Math.exp(-span*11));visualPitch+=(clamp(-accel*.00055,-.018,.018)-visualPitch)*(1-Math.exp(-span*4.5));if(mode!=='garage'&&t-skyLast>110){skyLast=t;canvas.style.setProperty('--sky-drift',(Math.sin(t*.00022)*10).toFixed(1)+'px');}
 updateAudio();const moving=mode==='play'||mode==='count'||(mode==='over'&&t-crashTime<850);
-if(moving&&elapsed>.002&&elapsed<.5){fpsAvg+=((1/elapsed)-fpsAvg)*.055;if(fpsAvg<40)rideReflections=false;else if(fpsAvg>53)rideReflections=true;if(mode==='play'&&t-lastAdapt>(mobileDevice?2200:2600)){lastAdapt=t;const slowAt=40,minScale=mobileDevice?.58:.64,drop=mobileDevice?.09:.08,rise=.05;if(fpsAvg<slowAt&&resolutionScale>minScale){resolutionScale=Math.max(minScale,resolutionScale-drop);resize();}else if(fpsAvg>55&&resolutionScale<1){resolutionScale=Math.min(1,resolutionScale+rise);resize();}}}
+if(moving&&elapsed>.002&&elapsed<.5){fpsAvg+=((1/elapsed)-fpsAvg)*.055;if(mode==='play'&&t-lastAdapt>(mobileDevice?2200:2600)){lastAdapt=t;const slowAt=40,minScale=mobileDevice?.58:.64,drop=mobileDevice?.09:.08,rise=.05;if(fpsAvg<slowAt&&resolutionScale>minScale){resolutionScale=Math.max(minScale,resolutionScale-drop);resize();}else if(fpsAvg>55&&resolutionScale<1){resolutionScale=Math.min(1,resolutionScale+rise);resize();}}}
 if(mode==='garage'&&studioSoundUntil&&t>=studioSoundUntil){studioSoundUntil=0;$('studioHelp').textContent='Drag to orbit · Scroll or pinch to zoom';}
 if(mode==='garage'&&studioAuto&&studioAngle==='orbit'&&!studioPointers.size&&t-studioTouched>1800&&!matchMedia('(prefers-reduced-motion: reduce)').matches){studioYaw=(studioYaw+Math.min(span,.05)*.25)%(Math.PI*2);if(t-studioLastFrame>(gpu?32:85)){renderDirty=true;studioLastFrame=t;}}
 if(moving||renderDirty||priorMode!==mode){scene();cockpitDraw();renderDirty=false;priorMode=mode;}
@@ -2068,7 +2081,9 @@ function weatherFx(){
  }
  if(!night)return;const hx=W*(.5+steer*.09),hor=H*.43;for(let i=0;i<36;i++){let z=3+((i*7.13-travel*.8)%105+105)%105,px=hx+Math.sin(i*2.41)*W*.12*(20/z),py=hor+H*.22*(9/z)+Math.sin(i*.7)*H*.06,r=Math.max(.4,Math.min(2.4,10/z)),alpha=Math.max(0,1-Math.abs(px-hx)/(W*.29))*.15; if(py<hor||py>H*.84)continue;c.fillStyle='rgba(247,227,186,'+alpha+')';c.beginPath();c.ellipse(px,py,r,r*.7,0,0,Math.PI*2);c.fill();let reflect=hor+(py-hor)*1.9;if(reflect<H){c.fillStyle='rgba(196,186,154,'+(alpha*.25)+')';c.fillRect(px-r,reflect,r*2,r*3);}}
 }
-const qualityButton=$('quality');const qualityNames=['Low','Medium','High'];function qualityUI(){qualityButton.setAttribute('aria-pressed',String(qualityLevel===2));qualityButton.setAttribute('aria-label','Graphics: '+qualityNames[qualityLevel]+' · change quality');qualityButton.title=qualityButton.getAttribute('aria-label');$('qualityName').textContent=qualityNames[qualityLevel];}qualityButton.onclick=()=>{qualityLevel=(qualityLevel+1)%3;quality=qualityLevel>0;resolutionScale=1;resize();qualityUI();tiltNotice(qualityNames[qualityLevel]+' graphics');};qualityUI();
+// Graphics are locked to High; no setting can demote the preset.
+$('qualityName').textContent='High';
+fullscreenUI();
 
 function chooseRegion(index){
  region=index;

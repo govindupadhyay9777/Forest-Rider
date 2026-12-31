@@ -449,3 +449,10 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
   #settingsMenu .setting-row{min-height:48px;padding:7px 9px;}
   #settingsMenu .settings-actions{margin-top:8px}
 }
+
+
+/* Fullscreen is available before a ride; keep only settings and pause in-game. */
+.top-actions #menuFullscreen{display:none;touch-action:manipulation}
+#game[data-state=menu] .top-actions #menuFullscreen{display:grid}
+#settingsMenu .graphics-fixed{cursor:default}
+#settingsMenu .graphics-fixed strong{color:#c5f78e}
