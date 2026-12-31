@@ -2083,7 +2083,7 @@ function chooseRegion(index){
  $('minimap').setAttribute('aria-label',r.name+' minimap');
  document.querySelectorAll('[data-region]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.region)===index)));
  try{localStorage.setItem('fr-region',index)}catch{}
- prevValid=false;renderDirty=true;syncSky();updateMap();
+ renderDirty=true;syncSky();updateMap();
 }
 const picker=$('regions');
 $('regionOpen').onclick=$('garageRegion').onclick=()=>{picker.showModal();picker.querySelector('[aria-pressed=true]').focus()};
