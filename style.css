@@ -103,22 +103,20 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
 @media(max-width:520px) and (orientation:portrait){.garage-view-options,.design-options{gap:4px;margin-bottom:6px}.design-options{grid-template-columns:repeat(4,minmax(0,1fr))}.garage-view-options button,.design-options button{min-height:30px;padding:3px;font-size:10px}.garage-panel{max-height:57dvh}.garage-overlay{padding:8px}}
 #game[data-state=garage]{touch-action:pan-y}
 
-/* Atmospheric sky behind the transparent 3D scene; garage keeps its studio backdrop. */
-#game:not([data-state=garage]) #world:not(.night),
-#game:not([data-state=garage]) #world {
- background-image: var(--forest-sky, linear-gradient(#506b83,#b8b2a5));
- background-size: 106% 72%;
- background-position: calc(50% + var(--sky-drift, 0px)) top;
- background-repeat: no-repeat;
- background-color: #819087;
+/* Keep the riding sky on an independent composited layer, not on the
+   canvas whose background changes when entering the garage. */
+#rideSky {
+ position:absolute;inset:0;pointer-events:none;
+ background-image:var(--forest-sky,linear-gradient(#506b83,#b8b2a5));
+ background-size:106% 72%;
+ background-position:calc(50% + var(--sky-drift,0px)) top;
+ background-repeat:no-repeat;background-color:#819087;
 }
-#game:not([data-state=garage]) #world.night {
- background-image: var(--forest-sky,linear-gradient(#061426,#24394e));
- background-size: 106% 72%;
- background-position: calc(50% + var(--sky-drift, 0px)) top;
- background-color: #142538;
-}
-
+#rideSky.night {background-image:var(--forest-sky,linear-gradient(#061426,#24394e));background-color:#142538}
+#rideSky.evening {background-image:var(--forest-sky,linear-gradient(#4a577c,#ffd2a0));background-color:#7f706c}
+#game[data-state=garage] #rideSky {visibility:hidden}
+#game:not([data-state=garage]) #world,#game:not([data-state=garage]) #world:not(.night) {background:transparent}
+ 
 /* Forest Rider main menu: editorial racing artwork, original crest and responsive controls. */
 #start:not(.hidden){
  display:flex;align-items:center;justify-content:flex-start;
@@ -345,7 +343,7 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
 #night[data-time=evening]{color:#ffd09b;background:#5f3a24b8;border-color:#ffbd79}
 #night[data-time=night]{color:#bcd9ff}
 #start.menu-evening .menu-art{filter:sepia(.23) saturate(1.12) brightness(.86)}
-#game:not([data-state=garage]) #world.evening{background-color:#7f706c}
+
 @media(max-width:720px){.time-name{display:none}}
 
 /* Original Forest Rider live showroom: viewport, compact spec rail and collection. */

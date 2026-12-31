@@ -1208,7 +1208,7 @@ function garageUI(){const m=selectedModel();$('bikeName').textContent=m.name;$('
  for(const b of galleryCards){const i=Number(b.dataset.bikePreview);b.setAttribute('aria-pressed',String(i===selectedBike));b.style.setProperty('--swatch',i===selectedBike?chosenPaint():models[i].color);}
  $('garagePreviewName').textContent=m.name;garageStageUI();layoutGarage();}
 function openGarage(){if(mode!=='menu'&&mode!=='over')return;garageFrom=mode;garageFocus=false;garageView='showroom';mode='garage';setState();release();$('start').classList.add('hidden');$('result').classList.add('hidden');$('garage').classList.remove('hidden');selectBike(equipped);setStudioAngle('orbit');$('garageStage').focus?.({preventScroll:true});}
-function closeGarage(){if(selectedBike!==equipped)selectBike(equipped);studioPointers.clear();studioSoundUntil=0;garageFocus=false;mode=garageFrom;setState();$('garage').classList.add('hidden');$(mode==='over'?'result':'start').classList.remove('hidden');renderDirty=true;}
+function closeGarage(){if(selectedBike!==equipped)selectBike(equipped);studioPointers.clear();studioSoundUntil=0;garageFocus=false;mode=garageFrom;setState();restoreRideScene();$('garage').classList.add('hidden');$(mode==='over'?'result':'start').classList.remove('hidden');renderDirty=true;}
 $('garageBtn').onclick=openGarage;$('resultGarage').onclick=openGarage;$('collectionBack').onclick=closeGarage;
 $('garageUse').onclick=()=>{equipped=selectedBike;saveBike();garageUI();closeGarage();};
 $('collectionPrev').onclick=()=>selectBike(selectedBike-1);$('collectionNext').onclick=()=>selectBike(selectedBike+1);
@@ -1411,7 +1411,7 @@ function portrait(){return matchMedia('(pointer:coarse)').matches&&innerHeight>i
 function reset(){visualLean=0;visualBounce=0;visualPitch=0;visualPrevSpeed=72;simAccumulator=0;hydroSpawn=0;playerX=0;steer=0;speed=72;travel=0;nitro=100;passed=0;spawn=3.8;crash=0;rideTime=0;topSpeed=72;boostTime=0;crashTime=0;renderDirty=true;oncomingSpawn=1.4;nitroAudioOn=false;lastGear=0;traffic=[trafficVehicle(0,115,4,16),trafficVehicle(4,215,3,15)];
  if(region>=3)for(const vehicle of traffic)vehicle.v=18;
 }
-function begin(){calibrateTilt();pending=false;$('rotate').classList.add('hidden');$('start').classList.add('hidden');$('result').classList.add('hidden');reset();mode='count';lastCue=0;setState();countEnd=performance.now()+2700;$('count').classList.remove('hidden');playFx('countdown-full',.68);}
+function begin(){calibrateTilt();pending=false;$('rotate').classList.add('hidden');$('start').classList.add('hidden');$('result').classList.add('hidden');reset();mode='count';lastCue=0;setState();restoreRideScene();countEnd=performance.now()+2700;$('count').classList.remove('hidden');playFx('countdown-full',.68);}
 function fullscreenActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
 function fullscreenUI(){const active=fullscreenActive(),label=active?'Exit fullscreen':'Enter fullscreen';for(const id of ['menuFullscreen','fullscreen']){const button=$(id);button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',label);button.title=label;}$('fullscreenState').textContent=active?'On':'Off';const path=$('menuFullscreen').querySelector('path');if(path)path.setAttribute('d',active?'M3 9h6V3m12 6h-6V3M3 15h6v6m12-6h-6v6':'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6');}
 async function landscape(){
@@ -1665,7 +1665,36 @@ if(region===3){
 }
 if(region===4)cityHorizon(g,night,dusk,r);
 distantScenery(g,night,dusk,r);sceneryCache.sky[key]=a;return a;}
-function syncSky(){if(!gpu)return;const sky=skySprite(night);if(typeof sky.toDataURL==='function')canvas.style.setProperty('--forest-sky','url("'+sky.toDataURL('image/png')+'")');}
+let skySource=null,skyBackground='';
+function syncSky(){
+ const layer=$('rideSky'),sky=skySprite(night);
+ layer.classList.toggle('night',night);layer.classList.toggle('evening',evening);
+ if(skySource!==sky){
+  skySource=sky;skyBackground='';
+  try{if(typeof sky.toDataURL==='function'){const url=sky.toDataURL('image/png');if(typeof url==='string'&&url.startsWith('data:image/'))skyBackground='url("'+url+'")';}}catch{}
+ }
+ if(skyBackground)layer.style.setProperty('--forest-sky',skyBackground);
+ else layer.style.removeProperty('--forest-sky');
+}
+// Reset both drawing surfaces on every transition to riding, including
+// garage -> result -> restart and fullscreen/orientation changes at start.
+function restoreRideScene(){
+ syncSky();
+ cockpit.width=cockpit.width; // clears garage pixels, clip, transform and compositing state
+ c.setTransform(ratio,0,0,ratio,0,0);
+ if(gpu){
+  gl.useProgram(prog);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  gl.viewport(0,0,canvas.width,canvas.height);
+  gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);
+  gl.colorMask(true,true,true,true);gl.depthMask(true);gl.clearColor(0,0,0,0);
+  for(const name of ['uShowroom','uBikeMode','uStudioReflect','uReflection','uInstanced','uTraffic','uCarYaw','uCarLean','uCarRoll'])gl.uniform1f(loc[name],0);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ }else{
+  canvas.width=canvas.width;
+  soft.setTransform(ratio,0,0,ratio,0,0);
+ }
+ renderDirty=true;
+}
 function roadSprite(){
  if(sceneryCache.road)return sceneryCache.road;
  const a=sprite(512,512),g=a.getContext('2d'),r=rng(198),img=g.createImageData(512,512);
@@ -2019,7 +2048,7 @@ function photographicCockpit(preview=false){
 }
 function speedStreaks(){if((keys[' ']||boostHeld)&&mode==='play'&&nitro>0){c.save();c.globalAlpha=.25;c.strokeStyle='#efffdb';c.lineWidth=1.3;for(let i=0;i<18;i++){let a=i*2.399,t=(travel*.09+i*.13)%1,x=W/2+Math.cos(a)*W*t,y=H*.43+Math.sin(a)*H*t;c.beginPath();c.moveTo(x,y);c.lineTo(x+(x-W/2)*.17,y+(y-H*.43)*.17);c.stroke();}c.restore();}}
 
-function cockpitDraw(){c.clearRect(0,0,W,H);if(mode==='garage'){riderGarageDraw();return;}motionFx();if(night){nightGlow();lightBloom();}else if(evening){c.save();c.globalAlpha=.62;lightBloom();if(!gpu)softHalo(W*(.5+steer*.13),H*.67,H*.52,H*.22,'#fff0cb19','#e9e6d40d');c.restore();}tunnelBloom();winterTrafficFx();if(quality||region===3)weatherFx();if(quality)cinematicFx();if(cockpitReady){photographicCockpit();speedStreaks();return;}const scale=Math.min(W/920,H/480)*1.04,originX=W/2,originY=H; c.save();c.translate(originX,originY);c.scale(scale,scale);c.rotate(visualLean*.075);c.translate(visualLean*7,visualBounce);
+function cockpitDraw(){c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,W,H);if(mode==='garage'){riderGarageDraw();return;}motionFx();if(night){nightGlow();lightBloom();}else if(evening){c.save();c.globalAlpha=.62;lightBloom();if(!gpu)softHalo(W*(.5+steer*.13),H*.67,H*.52,H*.22,'#fff0cb19','#e9e6d40d');c.restore();}tunnelBloom();winterTrafficFx();if(quality||region===3)weatherFx();if(quality)cinematicFx();if(cockpitReady){photographicCockpit();speedStreaks();return;}const scale=Math.min(W/920,H/480)*1.04,originX=W/2,originY=H; c.save();c.translate(originX,originY);c.scale(scale,scale);c.rotate(visualLean*.075);c.translate(visualLean*7,visualBounce);
 const chrome=c.createLinearGradient(0,-210,0,-66);chrome.addColorStop(0,'#f9faf5');chrome.addColorStop(.16,'#aeb8b6');chrome.addColorStop(.36,'#e6ece9');chrome.addColorStop(.55,'#535e61');chrome.addColorStop(.72,'#bec6c3');chrome.addColorStop(1,'#2c393c');
 const tank=c.createLinearGradient(-110,0,110,0);tank.addColorStop(0,'#1c292c');tank.addColorStop(.25,'#778581');tank.addColorStop(.48,'#d5dbd5');tank.addColorStop(.70,'#83908e');tank.addColorStop(1,'#223034');
 ellipse(0,8,118,170,tank);ellipse(0,-108,57,59,chrome);ellipse(0,-112,43,45,'#293638');ellipse(0,-118,34,32,'#abbebf');const bars=[[-358,-137],[-285,-156],[-202,-194],[-174,-191],[-55,-100],[-25,-92],[25,-92],[55,-100],[174,-191],[202,-194],[285,-156],[358,-137]];path(bars,'#313b3c',20);path(bars,chrome,14);path(bars.map(([x,y])=>[x,y-3]),'#e6ebe6',3);
@@ -2030,7 +2059,7 @@ if((keys[' ']||boostHeld)&&mode==='play'&&nitro>0){c.save();c.globalAlpha=.22;c.
 let fpsAvg=60,frameBudget=0,lastAdapt=0,resolutionScale=1,simAccumulator=0,visualLean=0,visualBounce=0,visualPitch=0,visualPrevSpeed=72,skyLast=0;
 function updateMap(){const map=$('minimap'),g=map.getContext('2d');if(!g)return;const w=map.width,h=map.height;g.clearRect(0,0,w,h);const point=a=>{if(region){const [x,,z]=sample(a*LOOP/(Math.PI*2)),b=regions[region].bounds;return [w*.5+(x-b.x)*b.scale,h*.5-(z-b.z)*b.scale]}const r=radial(a)/RADIUS;return [w*.5+Math.cos(a)*w*.32*r,h*.5+Math.sin(a)*h*.32*r];};g.lineWidth=6;g.strokeStyle='#182a2c';g.beginPath();for(let i=0;i<=240;i++){const p=point(i/240*Math.PI*2);i?g.lineTo(...p):g.moveTo(...p);}g.closePath();g.stroke();g.lineWidth=2.5;for(const section of ROUTE_SECTIONS){g.strokeStyle=isHydro(section)?(section.kind==='crest'?'#ffffff':section.kind==='tunnel'?'#ffa34a':'#38dce2'):section.kind==='tunnel'?'#e8bd72':section.kind==='bridge'||section.kind==='lake'||(region===3&&section.kind==='ice')?'#8cc9dc':'#b9f962';g.beginPath();const start=section.start/LOOP*Math.PI*2,end=section.end/LOOP*Math.PI*2;for(let i=0;i<=24;i++){const p=point(start+(end-start)*i/24);i?g.lineTo(...p):g.moveTo(...p);}g.stroke();}const p=point(routePhase(travel)/LOOP*Math.PI*2);g.fillStyle='#fff';g.beginPath();g.arc(...p,4,0,Math.PI*2);g.fill();$('routeLabel').textContent=regions[region].name+' · '+(isHydro(routeSection(travel))?'Dam & Reservoir · ':'')+routeZone(travel)+' · Lap '+(Math.floor(travel/LOOP)+1);$('routeProgress').textContent=(routePhase(travel)/1000).toFixed(2)+' / '+(LOOP/1000).toFixed(2)+' km';}
 function frame(t){const elapsed=last?Math.max(0,(t-last)/1000):0;last=t;const span=Math.min(.25,elapsed);if(mode==='play'){simAccumulator+=span;let n=0;while(simAccumulator>=1/60&&n++<15&&mode==='play'){update(1/60,t);simAccumulator-=1/60;}}else{simAccumulator=0;update(span,t);}
-const motionEase=1-Math.exp(-span*7.5),leanTarget=mode==='play'?clamp(steer+bend()*.9,-1.35,1.35):0,pace=clamp(speed/150,0,1),bounceTarget=mode==='play'?(Math.sin(travel*.21)*.72+Math.sin(travel*.71)*.22)*pace:0,accel=mode==='play'&&span>0?(speed-visualPrevSpeed)/span:0;visualPrevSpeed=speed;visualLean+=(leanTarget-visualLean)*motionEase;visualBounce+=(bounceTarget-visualBounce)*(1-Math.exp(-span*11));visualPitch+=(clamp(-accel*.00055,-.018,.018)-visualPitch)*(1-Math.exp(-span*4.5));if(mode!=='garage'&&t-skyLast>110){skyLast=t;canvas.style.setProperty('--sky-drift',(Math.sin(t*.00022)*10).toFixed(1)+'px');}
+const motionEase=1-Math.exp(-span*7.5),leanTarget=mode==='play'?clamp(steer+bend()*.9,-1.35,1.35):0,pace=clamp(speed/150,0,1),bounceTarget=mode==='play'?(Math.sin(travel*.21)*.72+Math.sin(travel*.71)*.22)*pace:0,accel=mode==='play'&&span>0?(speed-visualPrevSpeed)/span:0;visualPrevSpeed=speed;visualLean+=(leanTarget-visualLean)*motionEase;visualBounce+=(bounceTarget-visualBounce)*(1-Math.exp(-span*11));visualPitch+=(clamp(-accel*.00055,-.018,.018)-visualPitch)*(1-Math.exp(-span*4.5));if(mode!=='garage'&&t-skyLast>110){skyLast=t;$('rideSky').style.setProperty('--sky-drift',(Math.sin(t*.00022)*10).toFixed(1)+'px');}
 updateAudio();const moving=mode==='play'||mode==='count'||(mode==='over'&&t-crashTime<850);
 if(moving&&elapsed>.002&&elapsed<.5){fpsAvg+=((1/elapsed)-fpsAvg)*.055;if(mode==='play'&&t-lastAdapt>(mobileDevice?2200:2600)){lastAdapt=t;const slowAt=40,minScale=mobileDevice?.58:.64,drop=mobileDevice?.09:.08,rise=.05;if(fpsAvg<slowAt&&resolutionScale>minScale){resolutionScale=Math.max(minScale,resolutionScale-drop);resize();}else if(fpsAvg>55&&resolutionScale<1){resolutionScale=Math.min(1,resolutionScale+rise);resize();}}}
 if(mode==='garage'&&studioSoundUntil&&t>=studioSoundUntil){studioSoundUntil=0;$('studioHelp').textContent='Drag to orbit · Scroll or pinch to zoom';}
