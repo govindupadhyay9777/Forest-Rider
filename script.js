@@ -1597,7 +1597,7 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.add
 function hold(id,fn){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);fn(true)});for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,()=>fn(false));}
 hold('left',v=>keys.arrowleft=v);hold('right',v=>keys.arrowright=v);hold('boost',v=>boostHeld=v);hold('brake',v=>brakeHeld=v);
 function end(reason='Traffic collision'){if(mode!=='play')return;mode='over';setState();crash=1;crashTime=performance.now();const km=travel/1000,record=km>best,score=Math.floor(travel)+passed*100,xp=Math.floor(score/10);if(record)best=km;totalXP+=xp;try{localStorage.setItem('roadline-best',best);localStorage.setItem('roadline-xp',totalXP)}catch{}
-$('resultLabel').textContent='CRASHED';$('resultText').textContent=reason;$('finalScore').textContent=score.toLocaleString();$('earnedReward').textContent='+'+xp.toLocaleString()+' XP';$('totalReward').textContent=totalXP.toLocaleString()+' XP total';$('statDistance').textContent=km.toFixed(2)+' km';$('statPassed').textContent=passed;$('statDuration').textContent=formatTime(rideTime);$('statSpeed').textContent=Math.round(topSpeed)+' km/h';$('statNitro').textContent=boostTime.toFixed(1)+' s';$('statBest').textContent=best.toFixed(2)+' km';$('resultHighlight').textContent=record?'✦ New personal best distance!':passed>0?'✦ '+passed+' successful overtakes':'✦ Top speed '+Math.round(topSpeed)+' km/h';say('Crashed');crashSound();$('result').classList.remove('hidden');$('retry').focus({preventScroll:true});release();}
+$('resultLabel').textContent='RIDE ENDED';$('resultText').textContent=reason;$('finalScore').textContent=score.toLocaleString();$('earnedReward').textContent='+'+xp.toLocaleString()+' XP';$('totalReward').textContent=totalXP.toLocaleString()+' XP total';$('statDistance').textContent=km.toFixed(2)+' km';$('statPassed').textContent=passed;$('statDuration').textContent=formatTime(rideTime);$('statSpeed').textContent=Math.round(topSpeed)+' km/h';$('statNitro').textContent=boostTime.toFixed(1)+' s';$('statBest').textContent=best.toFixed(2)+' km';$('resultHighlight').textContent=record?'✦ New personal best distance!':passed>0?'✦ '+passed+' successful overtakes':'✦ Top speed '+Math.round(topSpeed)+' km/h';say('Game over',true);$('result').classList.remove('hidden');$('retry').focus({preventScroll:true});release();}
 function update(dt,t){if(mode==='settings')return;if(mode==='count'){let n=Math.min(3,Math.ceil((countEnd-t)/900));$('count').textContent=n>0?n:'GO';if(n!==lastCue&&n>0){lastCue=n;say(String(n));}if(t>=countEnd){mode='play';setState();$('count').classList.add('hidden');say('Go!');}return;}if(mode!=='play')return;
 const intent=steeringInput();steer+=(intent-steer)*Math.min(1,dt*9);const prevX=playerX;playerX+=steer*dt*(5.4+speed*.017)*(.85+selectedModel().hand/600);if(Math.max(Math.abs(prevX),Math.abs(playerX))+bikeRadius()>=6){playerX=Math.sign(playerX)*(6-bikeRadius());
  const edge=routeSection(travel);
@@ -2332,14 +2332,39 @@ function setTimeMode(value,announce=false){
 }
 $('night').onclick=()=>setTimeMode(timeMode+1,true);
 let noticeTimer=0,lastCue=0,ac=null,engine=null,engine2=null,motorGain=null,motorFilter=null,music=null,playingMusic=false,musicStartPending=false,musicStartToken=0,musicBlocked=false,nitroAudioOn=false,lastGear=0;
-const fxFiles={'engine-idle':'engine/fr_engine_idle_loop.ogg','engine-drive':'engine/fr_engine_drive_loop.ogg','engine-rev':'engine/fr_engine_rev.ogg','gear-up':'engine/fr_gear_shift_up.ogg','gear-down':'engine/fr_gear_shift_down.ogg','nitro-start':'nitro/fr_nitro_start.ogg','nitro-loop':'nitro/fr_nitro_boost.ogg','nitro-end':'nitro/fr_nitro_end.ogg','collision-heavy':'vehicle/fr_collision_heavy.ogg','collision-light':'vehicle/fr_collision_light.ogg','tire-skid':'vehicle/fr_tire_skid.ogg','tire-skid-loop':'vehicle/fr_tire_skid_loop.ogg','traffic-car':'world/fr_traffic_pass_car.ogg','traffic-truck':'world/fr_traffic_pass_truck.ogg','traffic-horn':'world/fr_traffic_pass_horn.ogg','road-ambience':'world/fr_road_ambience_loop.ogg','countdown-go':'race/fr_countdown_go.ogg','countdown-beep':'race/fr_countdown_beep.ogg','countdown-full':'race/fr_countdown_full.ogg','victory':'race/fr_victory.ogg','defeat':'race/fr_defeat.ogg','checkpoint':'race/fr_checkpoint.ogg','menu-select':'ui/fr_menu_select.ogg','menu-back':'ui/fr_menu_back.ogg','menu-move':'ui/fr_menu_move.ogg'};const fxLoops={};
+const fxFiles={'engine-idle':'engine/fr_engine_idle_loop.ogg','engine-drive':'engine/fr_engine_drive_loop.ogg','engine-rev':'engine/fr_engine_rev.ogg','gear-up':'engine/fr_gear_shift_up.ogg','gear-down':'engine/fr_gear_shift_down.ogg','nitro-start':'nitro/fr_nitro_start.ogg','nitro-loop':'nitro/fr_nitro_boost.ogg','nitro-end':'nitro/fr_nitro_end.ogg','tire-skid':'vehicle/fr_tire_skid.ogg','tire-skid-loop':'vehicle/fr_tire_skid_loop.ogg','traffic-car':'world/fr_traffic_pass_car.ogg','traffic-truck':'world/fr_traffic_pass_truck.ogg','traffic-horn':'world/fr_traffic_pass_horn.ogg','road-ambience':'world/fr_road_ambience_loop.ogg','countdown-go':'race/fr_countdown_go.ogg','countdown-beep':'race/fr_countdown_beep.ogg','countdown-full':'race/fr_countdown_full.ogg','victory':'race/fr_victory.ogg','defeat':'race/fr_defeat.ogg','checkpoint':'race/fr_checkpoint.ogg','menu-select':'ui/fr_menu_select.ogg','menu-back':'ui/fr_menu_back.ogg','menu-move':'ui/fr_menu_move.ogg'};const fxLoops={};
 function loopFx(key,on,volume=.3,rate=1){if(muted)on=false;let a=fxLoops[key];if(!a){const file=fxFiles[key];if(!file)return;a=new Audio('audio/sfx/'+file);a.preload='auto';a.loop=true;fxLoops[key]=a;}a.volume=volume;a.playbackRate=rate;if(on){if(a.paused)a.play().catch(()=>{});}else if(!a.paused){a.pause();a.currentTime=0;}}
 function playFx(key,volume=.72){if(muted)return;const file=fxFiles[key];if(!file)return;const a=new Audio('audio/sfx/'+file);a.preload='auto';a.volume=volume;a.play().catch(()=>{});}
 function startBackgroundMusic(){if(!music||muted||musicBlocked)return;if(!music.paused){playingMusic=true;return;}if(musicStartPending)return;musicStartPending=true;const token=++musicStartToken;let request;try{request=music.play();}catch{musicStartPending=false;musicBlocked=true;return;}Promise.resolve(request).then(()=>{if(token!==musicStartToken||muted){music.pause();return;}playingMusic=true;musicStartPending=false;}).catch(()=>{if(token===musicStartToken){playingMusic=false;musicStartPending=false;musicBlocked=true;}});}
 function stopBackgroundMusic(){if(musicStartPending){musicStartToken++;musicStartPending=false;}if(music&&!music.paused)music.pause();playingMusic=false;}
 function initAudio(startMusic=true){musicBlocked=false;try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A){ac=new A();engine=ac.createOscillator();engine2=ac.createOscillator();motorGain=ac.createGain();motorFilter=ac.createBiquadFilter();engine.type='sawtooth';engine2.type='triangle';motorFilter.type='lowpass';motorFilter.frequency.value=260;motorGain.gain.value=0;engine.connect(motorFilter);engine2.connect(motorFilter);motorFilter.connect(motorGain);motorGain.connect(ac.destination);engine.start();engine2.start();}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});}catch{}if(!music&&window.ROADLINE_MUSIC){music=new Audio(window.ROADLINE_MUSIC);music.loop=true;music.preload='auto';music.volume=.30;}if(startMusic)startBackgroundMusic();}
-function say(words){if(muted||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(words);u.lang='en-US';u.rate=1.1;u.pitch=.88;u.volume=.8;speechSynthesis.speak(u);}catch{}}
-function crashSound(){playFx('collision-heavy',.9);}
+// Recheck device voices on each cue. Some mobile browsers
+// return an empty list until the speech service has been initialized.
+function englishVoices(){
+ try{return window.speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang))}
+ catch{return []}
+}
+function say(words,gameOver=false){
+ if(muted||!window.speechSynthesis)return;
+ try{
+  const synth=window.speechSynthesis,voices=englishVoices();
+  const regular=voices.find(v=>v.default&&/^en[-_]US$/i.test(v.lang))||
+    voices.find(v=>/^en[-_]US$/i.test(v.lang))||voices.find(v=>v.default)||voices[0];
+  let voice=regular;
+  if(gameOver){
+   const alternatives=voices.filter(v=>v!==regular&&v.name!==regular.name);
+   voice=alternatives.find(v=>v.localService&&/^en[-_]GB$/i.test(v.lang))||
+     alternatives.find(v=>v.localService)||alternatives[0]||regular;
+  }
+  const u=new SpeechSynthesisUtterance(words);
+  if(voice)u.voice=voice;
+  u.lang=voice?.lang|| (gameOver?'en-GB':'en-US');
+  u.rate=gameOver?.86:1.1;
+  u.pitch=gameOver?(voice===regular?1.24:1.03):.88;
+  u.volume=gameOver?.64:.8;
+  synth.cancel();synth.speak(u);
+ }catch{}
+}
 function updateAudio(){const active=mode==='play'||mode==='count',preview=mode==='garage'&&performance.now()<studioSoundUntil;if(ac&&motorGain){const t=ac.currentTime,rev=preview?22+selectedModel().acc*.65*Math.sin(Math.PI*Math.max(0,studioSoundUntil-performance.now())/2200):speed;engine.frequency.setTargetAtTime(28+rev*.52,t,.1);engine2.frequency.setTargetAtTime(56+rev*1.04,t,.1);motorFilter.frequency.setTargetAtTime(140+rev*2.6,t,.1);motorGain.gain.setTargetAtTime((active||preview)&&!muted?.013:0,t,.08);}const driveMix=clamp((speed-52)/68,0,1);loopFx('engine-idle',active,.28*(1-driveMix),.8+speed/180);loopFx('engine-drive',active,.32*driveMix,clamp(.72+speed/230,.75,1.55));loopFx('road-ambience',active,.18,.95);loopFx('tire-skid-loop',active&&speed>92&&Math.abs(steer)>.84,.16,1);if(!active&&nitroAudioOn){loopFx('nitro-loop',false);nitroAudioOn=false;}if(active&&!muted)startBackgroundMusic();else stopBackgroundMusic();}
 document.addEventListener('click',e=>{if(e.target.closest('button')&&!muted)playFx('menu-select',.22);},true);
 $('audio').setAttribute('aria-pressed','false');$('audio').onclick=()=>{muted=!muted;$('audio').setAttribute('aria-pressed',String(muted));$('audioName').textContent=muted?'Muted':'On';$('audio').setAttribute('aria-label',muted?'Unmute sound':'Mute sound');if(muted){if('speechSynthesis' in window)speechSynthesis.cancel();}else if(mode==='play'||mode==='count')initAudio();};
