@@ -17,6 +17,7 @@ window.ForestGarage = (() => {
  const palette=['#d5222d','#648e9c','#e4e0d6','#34383e','#d59b46','#477b56'];
  function make(index,paint,api,design="factory"){
  const {rgb,box,roundedBox,mesh,quad,tri}=api,m=models[index],sport=m.form===0,trail=m.form===1,cruiser=m.form===3;
+ const scooter=index===10,electric=index===11;
  const body=rgb(paint||m.color),black=rgb('#141a1e'),steel=rgb('#929b9e'),engine=rgb('#333b40'),rubber=rgb('#17191b'),gold=rgb(m.rim),lamp=rgb('#fff3d1'),seat=rgb(cruiser?'#504037':'#252a2d');
  const carbon=design==='carbon',accent=rgb(design==='race'?'#f4ece0':design==='two-tone'?'#20262a':paint||m.color),paintMat=carbon?6:9;
  const wheelbase=cruiser?1.78:index===4?1.63:1.58,front=wheelbase/2,rear=-front,r=trail?.365:.33,barY=cruiser?1.12:sport?1.00:1.15;
@@ -75,9 +76,10 @@ window.ForestGarage = (() => {
   }
  }
  for(const x of [-.12,.12]){tube(root,[x,.49,rear],[x,.62,.2],.032,trail?body:engine);tube(root,[x,.51,-.12],[x,.92,.37],.035,trail?body:sport?engine:steel);tube(root,[x,.51,-.12],[x,.90,-.46],.035,trail?body:sport?engine:steel);tube(fork,[x,r,front],[x,r+.30,front-.13],.029,steel,3,20);tube(fork,[x,r+.18,front-.08],[x,barY-.08,.42],.046,sport?gold:engine,3,20);tube(fork,[x,r+.18,front-.08],[x,r+.23,front-.10],.051,black,2,20);tube(root,[x,.61,-.18],[x,.43,rear],sport?.043:.029,sport?engine:steel);}
- roundedBox(root,0,.42,0,.33,.34,.40,engine,3,.055);
+ if(!scooter&&!electric){roundedBox(root,0,.42,0,.33,.34,.40,engine,3,.055);
  for(let i=0;i<8;i++)box(root,0,.49+i*.026,.025,.39,.012,.38,steel,3);
  for(const x of [-.17,.17]){tube(root,[x,.5,.12],[x,.32,.34],.043,steel);tube(root,[x,.32,.34],[x,.31,-.54],.037,steel);tube(root,[x,.31,-.54],[x,.43,-.95],.061,engine);}
+ }
  // Sculpt the tank from elliptical sections rather than a rectangular block.
  function shell(out,sections,col,mat,shift=0){
   const N=api.detail===false?24:40,sub=api.detail===false?2:4,M=(sections.length-1)*sub;
@@ -89,12 +91,13 @@ window.ForestGarage = (() => {
  }
 
  const tankY=cruiser?.88:.98;
- shell(root,[[-.34,tankY-.02,.02,.03],[-.23,tankY-.01,.13,.10],[-.05,tankY+.02,cruiser?.245:.215,.145],[.14,tankY+.01,.20,.13],[.30,tankY-.03,.13,.09],[.37,tankY-.06,.012,.015]],body,paintMat);
+ if(!scooter){shell(root,[[-.34,tankY-.02,.02,.03],[-.23,tankY-.01,.13,.10],[-.05,tankY+.02,cruiser?.245:.215,.145],[.14,tankY+.01,.20,.13],[.30,tankY-.03,.13,.09],[.37,tankY-.06,.012,.015]],body,paintMat);
  tube(root,[0,tankY+.14,.03],[0,tankY+.151,.03],.058,steel,3,24);
  tube(root,[0,tankY+.151,.03],[0,tankY+.158,.03],.041,engine,3,24);
  if(design!=='factory')for(const side of [-1,1])shell(root,[[-.18,tankY+.10,.055,.01],[.02,tankY+.155,.065,.008],[.19,tankY+.095,.044,.008]],accent,paintMat);
+ }
  // Exposed crankcase covers, fasteners, layered cylinder heads and shock springs.
- for(const side of [-1,1]){
+ if(!scooter&&!electric)for(const side of [-1,1]){
   const x=side*.18;
   tube(root,[x,.57,-.025],[x+side*.045,.57,-.025],.13,engine,3,24);
   tube(root,[x+side*.045,.57,-.025],[x+side*.06,.57,-.025],.105,steel,3,24);
@@ -142,6 +145,56 @@ window.ForestGarage = (() => {
  roundedBox(fork,0,barY-.04,.36,.22,.07,.15,black,0,.028);box(fork,0,barY+.027,.36,.15,.006,.09,rgb('#b5edb5'),4);
  for(let j=0;j<20;j++){const z=-.82+j*.038;box(root,-.185,.365,z,.027,.022,.030,engine,3);box(root,-.185,.455,z,.027,.022,.030,steel,3);}
  for(let j=0;j<12;j++){const z=-.66+j*.026;for(const side of [-1,1])box(root,side*.105,cruiser?.815:.965,z,.006,.003,.012,rgb('#777471'),0);}
+
+ // Distinct bodies keep the reference's step-through, sport and cruiser silhouettes.
+ if(scooter){
+  shell(root,[[-.98,.55,.025,.06],[-.85,.60,.21,.23],[-.60,.65,.25,.23],[-.34,.62,.20,.17],[-.23,.49,.08,.07]],body,paintMat);
+  shell(root,[[.12,.47,.08,.04],[.27,.57,.24,.16],[.37,.77,.25,.25],[.48,.86,.20,.22],[.57,.84,.06,.04]],body,paintMat);
+  roundedBox(root,0,.34,-.03,.43,.055,.48,black,2,.025);
+  for(const x of [-.14,-.07,0,.07,.14])tube(root,[x,.372,-.22],[x,.372,.16],.006,steel,3,8);
+  for(const side of [-1,1]){
+   for(let j=0;j<4;j++)tube(root,[side*.242,.53+j*.045,-.72],[side*.238,.58+j*.045,-.57],.008,black,0,8);
+   tube(root,[side*.15,.30,-.60],[side*.16,.30,-.94],.065,engine,3,16);
+  }
+  shell(fork,[[.31,1.15,.035,.04],[.40,1.18,.23,.085],[.52,1.16,.15,.08],[.59,1.13,.035,.035]],body,paintMat);
+ }
+ if(cruiser){
+  // Angled, finned V-twin cylinder banks and a round chrome air cleaner.
+  for(const dir of [-1,1]){
+   tube(root,[0,.49,-.02],[0,.79,dir*.19],.116,engine,3,24);
+   for(let j=0;j<7;j++)roundedBox(root,0,.56+j*.03,dir*(.035+j*.022),.29,.012,.16,steel,3,.015);
+   tube(root,[.18,.48,dir*.11],[.28,.29,dir*.20],.029,steel,3,16);
+  }
+  tube(root,[.20,.64,0],[.29,.64,0],.14,steel,3,32);
+  tube(root,[.29,.64,0],[.298,.64,0],.11,black,0,32);
+  for(const side of [-1,1])tube(root,[side*.22,.28,.10],[side*.24,.28,-.98],.048,steel,3,24);
+ }
+ if(index===8){
+  shell(fork,[[.33,1.36,.02,.025],[.39,1.32,.16,.03],[.50,1.20,.19,.035],[.58,1.04,.15,.025]],rgb('#617983'),3);
+  for(const side of [-1,1]){
+   roundedBox(root,side*.26,.55,-.65,.24,.34,.42,engine,3,.035);
+   roundedBox(root,side*.26,.88,-.65,.25,.035,.43,steel,3,.018);
+   tube(root,[side*.29,.42,.20],[side*.29,.73,.28],.018,steel,3,12);
+   tube(fork,[side*.32,1.15,.26],[side*.45,1.15,.32],.032,body,paintMat,12);
+  }
+ }
+ if(index===9){
+  shell(fork,[[.46,.80,.035,.02],[.64,.82,.12,.035],[.89,.82,.11,.025],[1.08,.79,.015,.01]],body,paintMat);
+  roundedBox(fork,0,1.03,.53,.22,.17,.045,body,paintMat,.018);
+ }
+ if(electric){
+  roundedBox(root,0,.39,0,.37,.39,.43,engine,6,.045);
+  for(let j=0;j<8;j++)box(root,.19,.44+j*.035,0,.01,.009,.35,steel,3);
+ }
+ if(sport){
+  // Swept graphics, flush fasteners and small amber indicators.
+  for(const side of [-1,1]){
+   shell(root,[[-.18,.52,.004,.01],[.02,.53,.012,.035],[.26,.64,.012,.04],[.43,.74,.004,.008]],accent,paintMat,side*.265);
+   for(const z of [.12,.32])tube(root,[side*.263,.71,z],[side*.274,.71,z],.009,steel,3,8);
+   tube(fork,[side*.23,.91,.64],[side*.28,.91,.64],.014,black,0,12);
+   tube(fork,[side*.28,.91,.64],[side*.29,.91,.64],.012,rgb('#e69b30'),4,12);
+  }
+ }
  return chunks.map((a,i)=>({mesh:mesh(a),part:i,pivot:i===2?front:i===3?rear:.42,wheelY:r}));
  }
  return {models,palette,make};
