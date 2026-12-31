@@ -48,6 +48,10 @@ Open http://localhost:8000 in a modern browser.
 
 HTML5, CSS3, JavaScript, WebGL, GLSL, Canvas 2D, Web Audio API, Speech Synthesis and localStorage. Deployed using Vercel.
 
+## Hosting and concurrency
+
+Forest Rider is a static, client-side game: each player runs a separate game session in their own browser, with no shared gameplay server or multiplayer simulation. Vercel serves the static files through its CDN, and `vercel.json` enables short-lived caching for scripts, styles, images and audio. This architecture avoids per-player game-server work, but actual capacity for a specific traffic spike depends on the Vercel plan and has not been load-tested at 100 simultaneous visitors. High graphics performance also depends on each player's device; the game uses adaptive render resolution and can reduce reflections when frame rate drops.
+
 Graphics use procedural assets and approximated lighting; performance varies by device. Browser support determines fullscreen, orientation locking and available speech voices.
 
 ## Author
