@@ -107,13 +107,15 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
 #game:not([data-state=garage]) #world:not(.night),
 #game:not([data-state=garage]) #world {
  background-image: var(--forest-sky, linear-gradient(#506b83,#b8b2a5));
- background-size: 100% 60%;
- background-position: center top;
+ background-size: 100% 72%;
+ background-position: calc(50% + var(--sky-drift, 0px)) top;
  background-repeat: no-repeat;
  background-color: #819087;
 }
 #game:not([data-state=garage]) #world.night {
  background-image: var(--forest-sky,linear-gradient(#061426,#24394e));
+ background-size: 100% 72%;
+ background-position: calc(50% + var(--sky-drift, 0px)) top;
  background-color: #142538;
 }
 
