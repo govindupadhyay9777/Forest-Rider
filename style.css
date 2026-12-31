@@ -520,5 +520,9 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
  #garage .studio-angles button{padding:4px;font-size:10px}
 }
 /* The photo gallery preserves the supplied motorcycle appearances. */
-#garage .garage-stage :is(#garageAuto,#garageHeadlight,.studio-angles){display:none!important}
+#garage:not([data-view=live]) .garage-stage :is(#garageAuto,#garageHeadlight,.studio-angles){display:none!important}
 #garage .garage-stage{cursor:default}
+
+#garage[data-view=live] .garage-stage{cursor:grab}
+#garage[data-view=live] .garage-stage:active{cursor:grabbing}
+#garage[data-view=live][data-focus=false] .garage-stage .studio-help{display:block!important;left:calc(50% - var(--edge)/2);bottom:53px;padding:4px 8px;border-radius:4px;background:#101315aa}
