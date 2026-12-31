@@ -519,3 +519,6 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
  #garage .studio-angles{left:50%;max-width:98%;overflow:auto}
  #garage .studio-angles button{padding:4px;font-size:10px}
 }
+/* The photo gallery preserves the supplied motorcycle appearances. */
+#garage .garage-stage :is(#garageAuto,#garageHeadlight,.studio-angles){display:none!important}
+#garage .garage-stage{cursor:default}

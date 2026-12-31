@@ -1356,21 +1356,21 @@ function garageTab(tab){
  layoutGarage();
 }
 $('showSpecs').onclick=()=>garageTab('specs');
-$('showPaint').onclick=()=>{garageView='live';garageStageUI();garageTab('paint')};
+$('showPaint').onclick=()=>{garageView='rider';garageStageUI();garageTab('paint')};
 function garageUI(){$('garageXP').textContent=totalXP.toLocaleString()+' XP';const m=selectedModel();$('bikeName').textContent=m.name;$('bikeType').textContent=m.type;$('bikeNumber').textContent=(selectedBike+1)+' / '+models.length;$('bikeTop').textContent=m.top+' km/h';$('bikeAccel').textContent=m.acc+'/100';$('bikeHandling').textContent=m.hand+'/100';$('bikeSelected').textContent=models[equipped].name;$('equippedName').textContent=models[equipped].name;
  for(const [id,value] of [['bikeTop',m.top/2],['bikeAccel',m.acc],['bikeHandling',m.hand]])$(id).parentElement?.style.setProperty('--rating',value+'%');
  for(const b of document.querySelectorAll('[data-paint]'))b.setAttribute('aria-pressed',String(b.dataset.paint===chosenPaint()));
  for(const b of document.querySelectorAll('[data-design]'))b.setAttribute('aria-pressed',String(b.dataset.design===chosenDesign()));
  for(const b of galleryCards){const i=Number(b.dataset.bikePreview);b.setAttribute('aria-pressed',String(i===selectedBike));b.style.setProperty('--swatch',i===selectedBike?chosenPaint():models[i].color);}
  $('garagePreviewName').textContent=m.name;garageStageUI();layoutGarage();}
-function openGarage(){if(mode!=='menu'&&mode!=='over')return;garageTab('specs');garageFrom=mode;garageFocus=false;garageView='live';mode='garage';setState();release();$('start').classList.add('hidden');$('result').classList.add('hidden');$('garage').classList.remove('hidden');selectBike(equipped);setStudioAngle('orbit');$('garageStage').focus?.({preventScroll:true});}
+function openGarage(){if(mode!=='menu'&&mode!=='over')return;garageTab('specs');garageFrom=mode;garageFocus=false;garageView='showroom';mode='garage';setState();release();$('start').classList.add('hidden');$('result').classList.add('hidden');$('garage').classList.remove('hidden');selectBike(equipped);$('garageStage').focus?.({preventScroll:true});}
 function closeGarage(){if(selectedBike!==equipped)selectBike(equipped);studioPointers.clear();studioSoundUntil=0;garageFocus=false;mode=garageFrom;setState();restoreRideScene();$('garage').classList.add('hidden');$(mode==='over'?'result':'start').classList.remove('hidden');renderDirty=true;}
 $('garageBtn').onclick=openGarage;$('resultGarage').onclick=openGarage;$('collectionBack').onclick=closeGarage;
 $('garageUse').onclick=()=>{equipped=selectedBike;saveBike();garageUI();closeGarage();};
 $('collectionPrev').onclick=()=>selectBike(selectedBike-1);$('collectionNext').onclick=()=>selectBike(selectedBike+1);
 for(const b of galleryCards)b.onclick=()=>selectBike(Number(b.dataset.bikePreview));
-for(const b of document.querySelectorAll('[data-paint]'))b.onclick=()=>{garageView='live';bikePaint=b.dataset.paint;saveBike();loadBike();garageUI();};
-for(const b of document.querySelectorAll('[data-design]'))b.onclick=()=>{garageView='live';bikeDesign=b.dataset.design;saveBike();loadBike();garageUI();};
+for(const b of document.querySelectorAll('[data-paint]'))b.onclick=()=>{garageView='rider';bikePaint=b.dataset.paint;saveBike();loadBike();garageUI();};
+for(const b of document.querySelectorAll('[data-design]'))b.onclick=()=>{garageView='rider';bikeDesign=b.dataset.design;saveBike();loadBike();garageUI();};
 function layoutGarage(){
  if(mode!=='garage')return;
  const q=$('garageStage').getBoundingClientRect?.();
@@ -1380,7 +1380,7 @@ function layoutGarage(){
 function garageRiderFrame(){return {cx:W/2,baseY:H,w:W,h:H}}
 function garageStageUI(){
  const el=$('garage');el.dataset.focus=String(garageFocus);el.dataset.view=garageView;
- $('viewBike').textContent=({live:'Bike photo',showroom:'Rider view',rider:'3D view'})[garageView];
+ $('viewBike').textContent=garageView==='showroom'?'Rider view':'Bike photo';
  $('garageExpand').setAttribute('aria-pressed',String(garageFocus));$('garageExpand').setAttribute('aria-label',garageFocus?'Exit fullscreen inspection':'Fullscreen inspection');
  $('garageAuto').setAttribute('aria-pressed',String(studioAuto));$('garageHeadlight').setAttribute('aria-pressed',String(studioLights));
  for(const b of document.querySelectorAll('[data-angle]'))b.setAttribute('aria-pressed',String(b.dataset.angle===studioAngle));
@@ -1392,7 +1392,7 @@ function setStudioAngle(angle){
  if(!presets[angle])return;garageView='live';studioAngle=angle;[studioYaw,studioPitch]=presets[angle];studioZoom=1;studioTouched=performance.now();garageStageUI();renderDirty=true;
 }
 for(const b of document.querySelectorAll('[data-angle]'))b.onclick=()=>setStudioAngle(b.dataset.angle);
-function studioAdjust(dx,dy,zoom){garageView='live';
+function studioAdjust(dx,dy,zoom){if(mode==='garage'&&garageView!=='live')return;garageView='live';
  if(studioAngle==='cockpit'){setStudioAngle('orbit');}
  studioAngle='orbit';studioYaw=(studioYaw-dx*.008)%(Math.PI*2);studioPitch=clamp(studioPitch+dy*.006,-.055,1.10);studioZoom=clamp(studioZoom*zoom,.70,1.75);studioTouched=performance.now();garageStageUI();renderDirty=true;
 }
@@ -1652,16 +1652,17 @@ if(spawn<=0){
   traffic.push(trafficVehicle(x,z,type,region===3?18+1.6*Math.sin(rideTime*.19):18,difficulty));
  }else if(!traffic.some(o=>o.x===x&&o.z>122))traffic.push(trafficVehicle(x,z,[0,1,2,3,4,5,6,7,10,11,12,13,14][Math.floor(Math.random()*13)],x<0?16:x>0?20:23,difficulty));
 }}
+const referenceBikes=new Image();referenceBikes.onload=()=>{renderDirty=true};referenceBikes.src='bikes.webp';
 const showroomPhotos=[1,2,3].map(i=>{const img=new Image();img.onload=()=>{renderDirty=true};img.src='showroom-'+i+'.webp';return img});
-$('viewBike').onclick=()=>{garageView=({live:'showroom',showroom:'rider',rider:'live'})[garageView];garageStageUI();renderDirty=true};
+$('viewBike').onclick=()=>{garageView=garageView==='showroom'?'rider':'showroom';garageStageUI();renderDirty=true};
 function riderGarageDraw(){
- const q=garageLayout||{x:0,y:0,w:W,h:H},oldW=W,oldH=H,photo=showroomPhotos[Math.floor(selectedBike/4)];
+ const q=garageLayout||{x:0,y:0,w:W,h:H},oldW=W,oldH=H,photo=selectedBike<8?referenceBikes:showroomPhotos[Math.floor(selectedBike/4)];
  c.save();c.translate(q.x,q.y);c.fillStyle='#182225';c.fillRect(0,0,q.w,q.h);
  try{
   W=q.w*(1+2*(q.shift||0));H=q.h;
   if(garageView==='showroom'&&photo.naturalWidth){
-   const w=photo.naturalWidth/2,h=photo.naturalHeight/2,scale=Math.min(W/w,H/h);
-   c.drawImage(photo,selectedBike%2*w+2,Math.floor(selectedBike/2)%2*h+2,w-4,h-4,(W-w*scale)/2,(H-h*scale)/2,w*scale,h*scale);
+   const w=photo.naturalWidth/2,h=photo.naturalHeight/(selectedBike<8?4:2),scale=Math.min(W/w,H/h);
+   c.drawImage(photo,selectedBike%2*w+2,(selectedBike<8?Math.floor(selectedBike/2):Math.floor(selectedBike/2)%2)*h+2,w-4,h-4,(W-w*scale)/2,(H-h*scale)/2,w*scale,h*scale);
   }else if(cockpitReady)photographicCockpit(true);
  }finally{W=oldW;H=oldH;c.restore()}
 }
