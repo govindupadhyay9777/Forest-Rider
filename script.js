@@ -65,7 +65,7 @@ const $ = id => document.getElementById(id), canvas=$('world'), cockpit=$('cockp
 const gpu=canvas.getContext('webgl',{antialias:true,alpha:true});
 const soft=gpu?null:canvas.getContext('2d');
 const gl=gpu||new Proxy({}, {get:(_,name)=>name==='getShaderParameter'||name==='getProgramParameter'?()=>true:()=>0});
-const vs=`attribute vec3 aPos,aNormal,aColor;attribute float aMat;attribute vec4 aInstance;uniform vec3 uOffset,uCam;uniform vec4 uView;uniform float uAspect,uInstanced,uReflection,uRoute,uBikeMode,uPart,uWheel,uBikeYaw,uBikeLean,uFork,uBounce,uPivot,uWheelY,uCarRoll,uCarYaw,uCarLean;varying vec3 vPos,vN,vCol,vLocal;varying float vMat,vDepth;uniform float uRegion,uShowroom;uniform vec2 uOrbit;
+const vs=`attribute vec3 aPos,aNormal,aColor;attribute float aMat;attribute vec4 aInstance;uniform vec3 uOffset,uCam;uniform vec4 uView;uniform float uAspect,uInstanced,uReflection,uRoute,uBikeMode,uPart,uWheel,uBikeYaw,uBikeLean,uFork,uBounce,uPivot,uWheelY,uCarRoll,uCarYaw,uCarLean;varying vec3 vPos,vN,vCol,vLocal;varying float vMat,vDepth;uniform float uRegion,uShowroom,uStudioShift;uniform vec2 uOrbit;
 uniform vec4 uRoad[100];
 vec3 pathPoint(vec3 p){
  if(uRegion>.5){
@@ -83,7 +83,7 @@ void main(){vec3 p=aPos,n=aNormal;vLocal=aPos;float material=aMat;
   float angle=-mod(uCarRoll/max(.2,cy),6.2831853);
   p.yz=rot(p.yz-vec2(cy,cz),angle)+vec2(cy,cz);
   n.yz=rot(n.yz,angle);material=2.+rim;
- }if(abs(uCarYaw)>.001){p.xz=rot(p.xz,uCarYaw);n.xz=rot(n.xz,uCarYaw);}if(abs(uCarLean)>.001){p.xy=rot(p.xy-vec2(0.,1.05),uCarLean)+vec2(0.,1.05);n.xy=rot(n.xy,uCarLean);}p+=uOffset;if(uInstanced>.5)p=aPos*aInstance.w+aInstance.xyz+uOffset;if(uBikeMode>.5){p=aPos;if(uPart>1.5){p.yz=rot(p.yz-vec2(uWheelY,uPivot),uWheel)+vec2(uWheelY,uPivot);n.yz=rot(n.yz,uWheel);}if(uPart>.5&&uPart<2.5){p.xz=rot(p.xz-vec2(0.,.42),uFork)+vec2(0.,.42);n.xz=rot(n.xz,uFork);}p.xy=rot(p.xy-vec2(0.,.4),uBikeLean)+vec2(0.,.4+uBounce);n.xy=rot(n.xy,uBikeLean);p.xz=rot(p.xz,uBikeYaw);n.xz=rot(n.xz,uBikeYaw);p+=uOffset;}if(uReflection>.5){p.y=-p.y-(uReflection>1.5?5.2:0.);n.y=-n.y;}vPos=p;vN=n;vCol=aColor;vMat=material;vec3 q=(uBikeMode>.5?p:pathPoint(p))-uCam;if(uShowroom>.5)q.xz=vec2(q.x*uOrbit.x+q.z*uOrbit.y,-q.x*uOrbit.y+q.z*uOrbit.x);float y=q.y*uView.x+q.z*uView.y;float z=q.z*uView.x-q.y*uView.y;float x=q.x;float rx=x*uView.z-y*uView.w;float ry=x*uView.w+y*uView.z;gl_Position=vec4(rx*1.55/uAspect,ry*1.55,z*1.00067-.16005,z);vDepth=z;}`;
+ }if(abs(uCarYaw)>.001){p.xz=rot(p.xz,uCarYaw);n.xz=rot(n.xz,uCarYaw);}if(abs(uCarLean)>.001){p.xy=rot(p.xy-vec2(0.,1.05),uCarLean)+vec2(0.,1.05);n.xy=rot(n.xy,uCarLean);}p+=uOffset;if(uInstanced>.5)p=aPos*aInstance.w+aInstance.xyz+uOffset;if(uBikeMode>.5){p=aPos;if(uPart>1.5){p.yz=rot(p.yz-vec2(uWheelY,uPivot),uWheel)+vec2(uWheelY,uPivot);n.yz=rot(n.yz,uWheel);}if(uPart>.5&&uPart<2.5){p.xz=rot(p.xz-vec2(0.,.42),uFork)+vec2(0.,.42);n.xz=rot(n.xz,uFork);}p.xy=rot(p.xy-vec2(0.,.4),uBikeLean)+vec2(0.,.4+uBounce);n.xy=rot(n.xy,uBikeLean);p.xz=rot(p.xz,uBikeYaw);n.xz=rot(n.xz,uBikeYaw);p+=uOffset;}if(uReflection>.5){p.y=-p.y-(uReflection>1.5?5.2:0.);n.y=-n.y;}vPos=p;vN=n;vCol=aColor;vMat=material;vec3 q=(uBikeMode>.5?p:pathPoint(p))-uCam;if(uShowroom>.5)q.xz=vec2(q.x*uOrbit.x+q.z*uOrbit.y,-q.x*uOrbit.y+q.z*uOrbit.x);float y=q.y*uView.x+q.z*uView.y;float z=q.z*uView.x-q.y*uView.y;float x=q.x;float rx=x*uView.z-y*uView.w;float ry=x*uView.w+y*uView.z;gl_Position=vec4(rx*1.55/uAspect,ry*1.55,z*1.00067-.16005,z);if(uShowroom>.5)gl_Position.x+=uStudioShift*z;vDepth=z;}`;
 const fs=`#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -117,9 +117,9 @@ if(uShowroom>.5){
   float line=min(abs(fract(vPos.x*.5+.5)-.5),abs(fract(vPos.z*.5+.5)-.5));
   float grain=texture2D(uSurface,vPos.xz*.34).r;
   col=base*(.73+.25*grain)*(1.-.27*(1.-smoothstep(.002,.008,line)));
-  float shadow=exp(-pow(vPos.x/.36,2.)-pow(vPos.z/.97,4.));
+  float shadow=exp(-pow(abs(vPos.x)/.36,2.)-pow(abs(vPos.z)/.97,4.));
   col*=1.-.58*shadow;
-  float beam=exp(-pow(vPos.x/(.5+max(0.,vPos.z)*.22),2.))*smoothstep(.72,1.4,vPos.z)*(1.-smoothstep(2.,5.5,vPos.z));
+  float beam=exp(-pow(abs(vPos.x)/(.5+max(0.,vPos.z)*.22),2.))*smoothstep(.72,1.4,vPos.z)*(1.-smoothstep(2.,5.5,vPos.z));
   col+=vec3(.72,.66,.51)*beam*uStudioLamp;
   if(uStudioReflect>.5&&uReflection<.5){vec4 ref=texture2D(uPlanar,gl_FragCoord.xy/uResolution);col=mix(col,ref.rgb,ref.a*.24);}
  }
@@ -268,7 +268,7 @@ if(uQuality>.5){float lum=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(lum),col
 `;
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
 const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
-const loc={};for(const name of ['aPos','aNormal','aColor','aMat','aInstance'])loc[name]=gl.getAttribLocation(prog,name);for(const name of ['uRegion','uCarYaw','uCarLean','uShowroom','uOrbit','uStudioLamp','uStudioReflect','uTraffic','uTrafficSignal','uTrafficBrake','uTrafficFlash','uRoad[0]','uOffset','uCam','uView','uAspect','uRoute','uBikeMode','uPart','uWheel','uBikeYaw','uBikeLean','uFork','uBounce','uPivot','uWheelY','uCarRoll','uNight','uEvening','uInstanced','uReflection','uQuality','uPlanarReady','uTravel','uLampTravel','uCarLights[0]','uResolution','uSurface','uEnv','uEmission','uPlanar','uSnow'])loc[name]=gl.getUniformLocation(prog,name);
+const loc={};for(const name of ['aPos','aNormal','aColor','aMat','aInstance'])loc[name]=gl.getAttribLocation(prog,name);for(const name of ['uRegion','uCarYaw','uCarLean','uShowroom','uOrbit','uStudioLamp','uStudioShift','uStudioReflect','uTraffic','uTrafficSignal','uTrafficBrake','uTrafficFlash','uRoad[0]','uOffset','uCam','uView','uAspect','uRoute','uBikeMode','uPart','uWheel','uBikeYaw','uBikeLean','uFork','uBounce','uPivot','uWheelY','uCarRoll','uNight','uEvening','uInstanced','uReflection','uQuality','uPlanarReady','uTravel','uLampTravel','uCarLights[0]','uResolution','uSurface','uEnv','uEmission','uPlanar','uSnow'])loc[name]=gl.getUniformLocation(prog,name);
 gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
 const inst=gpu?gl.getExtension('ANGLE_instanced_arrays'):null;const anis=gpu?(gl.getExtension('EXT_texture_filter_anisotropic')||gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic')):null;
 const mobileDevice=matchMedia('(pointer:coarse)').matches;
@@ -1338,7 +1338,7 @@ try{best=Number(localStorage.getItem('roadline-best')||0)}catch{}
 const lanes=[-4,0,4],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function trafficVehicle(x,z,type,v,difficulty=0){const car={x,z,type,v};if(Math.random()<.18+difficulty*.40){const lane=[0,4].indexOf(x),choices=[lane-1,lane+1].filter(i=>i>=0&&i<2).map(i=>[0,4][i]);if(choices.length){car.laneTarget=choices[Math.floor(Math.random()*choices.length)];car.laneStarted=false;car.yaw=0;car.lean=0;}}return car;}
 const garage=window.ForestGarage,models=garage.models;
-let selectedBike=0,bikePaint='',bikeDesign='factory',garageFrom='menu',garageFocus=false,garageLayout=null,garageView='showroom';
+let selectedBike=0,bikePaint='',bikeDesign='factory',garageFrom='menu',garageFocus=false,garageLayout=null,garageView='live';
 try{selectedBike=Math.max(0,Math.min(models.length-1,Number(localStorage.getItem('forest-bike'))||0));bikePaint=localStorage.getItem('forest-paint-'+selectedBike)||'';bikeDesign=localStorage.getItem('forest-design-'+selectedBike)||'factory';}catch{}
 let equipped=selectedBike,studioParts=null,studioRoom=null,studioKey='',studioYaw=-1.05,studioPitch=.22,studioZoom=1,studioAuto=true,studioLights=true,studioAngle='orbit',studioTouched=0,studioSoundUntil=0,studioLastFrame=0;
 const studioPointers=new Map(),galleryCards=Array.from(document.querySelectorAll('[data-bike-preview]'));
@@ -1349,29 +1349,38 @@ function bikeRadius(){return selectedModel().form===3?.53:.46;}
 function loadBike(){rebuildCockpit();studioKey='';renderDirty=true;}
 function saveBike(){try{localStorage.setItem('forest-bike',String(equipped));localStorage.setItem('forest-paint-'+selectedBike,bikePaint);localStorage.setItem('forest-design-'+selectedBike,bikeDesign);}catch{}}
 function selectBike(i){selectedBike=(i+models.length)%models.length;try{bikePaint=localStorage.getItem('forest-paint-'+selectedBike)||'';bikeDesign=localStorage.getItem('forest-design-'+selectedBike)||'factory';}catch{bikePaint='';bikeDesign='factory';}loadBike();garageUI();if(mode==='garage')galleryCards[selectedBike]?.scrollIntoView?.({block:'nearest',inline:'nearest'});}
-function garageUI(){const m=selectedModel();$('bikeName').textContent=m.name;$('bikeType').textContent=m.type;$('bikeNumber').textContent=(selectedBike+1)+' / '+models.length;$('bikeTop').textContent=m.top+' km/h';$('bikeAccel').textContent=m.acc+'/100';$('bikeHandling').textContent=m.hand+'/100';$('bikeSelected').textContent=models[equipped].name;$('equippedName').textContent=models[equipped].name;
+function garageTab(tab){
+ $('garage').dataset.tab=tab;
+ $('showSpecs').setAttribute('aria-pressed',String(tab==='specs'));
+ $('showPaint').setAttribute('aria-pressed',String(tab==='paint'));
+ layoutGarage();
+}
+$('showSpecs').onclick=()=>garageTab('specs');
+$('showPaint').onclick=()=>{garageView='live';garageStageUI();garageTab('paint')};
+function garageUI(){$('garageXP').textContent=totalXP.toLocaleString()+' XP';const m=selectedModel();$('bikeName').textContent=m.name;$('bikeType').textContent=m.type;$('bikeNumber').textContent=(selectedBike+1)+' / '+models.length;$('bikeTop').textContent=m.top+' km/h';$('bikeAccel').textContent=m.acc+'/100';$('bikeHandling').textContent=m.hand+'/100';$('bikeSelected').textContent=models[equipped].name;$('equippedName').textContent=models[equipped].name;
  for(const [id,value] of [['bikeTop',m.top/2],['bikeAccel',m.acc],['bikeHandling',m.hand]])$(id).parentElement?.style.setProperty('--rating',value+'%');
  for(const b of document.querySelectorAll('[data-paint]'))b.setAttribute('aria-pressed',String(b.dataset.paint===chosenPaint()));
  for(const b of document.querySelectorAll('[data-design]'))b.setAttribute('aria-pressed',String(b.dataset.design===chosenDesign()));
  for(const b of galleryCards){const i=Number(b.dataset.bikePreview);b.setAttribute('aria-pressed',String(i===selectedBike));b.style.setProperty('--swatch',i===selectedBike?chosenPaint():models[i].color);}
  $('garagePreviewName').textContent=m.name;garageStageUI();layoutGarage();}
-function openGarage(){if(mode!=='menu'&&mode!=='over')return;garageFrom=mode;garageFocus=false;garageView='showroom';mode='garage';setState();release();$('start').classList.add('hidden');$('result').classList.add('hidden');$('garage').classList.remove('hidden');selectBike(equipped);setStudioAngle('orbit');$('garageStage').focus?.({preventScroll:true});}
+function openGarage(){if(mode!=='menu'&&mode!=='over')return;garageTab('specs');garageFrom=mode;garageFocus=false;garageView='live';mode='garage';setState();release();$('start').classList.add('hidden');$('result').classList.add('hidden');$('garage').classList.remove('hidden');selectBike(equipped);setStudioAngle('orbit');$('garageStage').focus?.({preventScroll:true});}
 function closeGarage(){if(selectedBike!==equipped)selectBike(equipped);studioPointers.clear();studioSoundUntil=0;garageFocus=false;mode=garageFrom;setState();restoreRideScene();$('garage').classList.add('hidden');$(mode==='over'?'result':'start').classList.remove('hidden');renderDirty=true;}
 $('garageBtn').onclick=openGarage;$('resultGarage').onclick=openGarage;$('collectionBack').onclick=closeGarage;
 $('garageUse').onclick=()=>{equipped=selectedBike;saveBike();garageUI();closeGarage();};
 $('collectionPrev').onclick=()=>selectBike(selectedBike-1);$('collectionNext').onclick=()=>selectBike(selectedBike+1);
 for(const b of galleryCards)b.onclick=()=>selectBike(Number(b.dataset.bikePreview));
-for(const b of document.querySelectorAll('[data-paint]'))b.onclick=()=>{garageView='rider';bikePaint=b.dataset.paint;saveBike();loadBike();garageUI();};
-for(const b of document.querySelectorAll('[data-design]'))b.onclick=()=>{garageView='rider';bikeDesign=b.dataset.design;saveBike();loadBike();garageUI();};
+for(const b of document.querySelectorAll('[data-paint]'))b.onclick=()=>{garageView='live';bikePaint=b.dataset.paint;saveBike();loadBike();garageUI();};
+for(const b of document.querySelectorAll('[data-design]'))b.onclick=()=>{garageView='live';bikeDesign=b.dataset.design;saveBike();loadBike();garageUI();};
 function layoutGarage(){
  if(mode!=='garage')return;
  const q=$('garageStage').getBoundingClientRect?.();
- garageLayout=q&&Number.isFinite(q.width)&&q.width>0?{x:q.left,y:q.top,w:q.width,h:q.height}:{x:0,y:0,w:W,h:H};renderDirty=true;
+ garageLayout=q&&Number.isFinite(q.width)&&q.width>0?{x:q.left,y:q.top,w:q.width,h:q.height}:{x:0,y:0,w:W,h:H};
+ garageLayout.shift=!garageFocus&&innerWidth>innerHeight?-.13:0;renderDirty=true;
 }
 function garageRiderFrame(){return {cx:W/2,baseY:H,w:W,h:H}}
 function garageStageUI(){
- const el=$('garage');el.dataset.focus=String(garageFocus);el.dataset.view='live';
- $('viewBike').textContent=garageView==='showroom'?'Rider view':'Bike photo';
+ const el=$('garage');el.dataset.focus=String(garageFocus);el.dataset.view=garageView;
+ $('viewBike').textContent=({live:'Bike photo',showroom:'Rider view',rider:'3D view'})[garageView];
  $('garageExpand').setAttribute('aria-pressed',String(garageFocus));$('garageExpand').setAttribute('aria-label',garageFocus?'Exit fullscreen inspection':'Fullscreen inspection');
  $('garageAuto').setAttribute('aria-pressed',String(studioAuto));$('garageHeadlight').setAttribute('aria-pressed',String(studioLights));
  for(const b of document.querySelectorAll('[data-angle]'))b.setAttribute('aria-pressed',String(b.dataset.angle===studioAngle));
@@ -1379,18 +1388,18 @@ function garageStageUI(){
 function toggleGarageFocus(){if(mode!=='garage')return;garageFocus=!garageFocus;garageStageUI();layoutGarage();}
 $('garageExpand').onclick=toggleGarageFocus;
 function setStudioAngle(angle){
- const presets={orbit:[-1.05,.22],front:[Math.PI,.15],side:[-Math.PI/2,.10],rear:[0,.12],cockpit:[0,.45]};
- if(!presets[angle])return;studioAngle=angle;[studioYaw,studioPitch]=presets[angle];studioZoom=1;studioTouched=performance.now();garageStageUI();renderDirty=true;
+ const presets={orbit:[1.99,.18],front:[Math.PI,.15],side:[-Math.PI/2,.10],rear:[0,.12],cockpit:[0,.45]};
+ if(!presets[angle])return;garageView='live';studioAngle=angle;[studioYaw,studioPitch]=presets[angle];studioZoom=1;studioTouched=performance.now();garageStageUI();renderDirty=true;
 }
 for(const b of document.querySelectorAll('[data-angle]'))b.onclick=()=>setStudioAngle(b.dataset.angle);
-function studioAdjust(dx,dy,zoom){
+function studioAdjust(dx,dy,zoom){garageView='live';
  if(studioAngle==='cockpit'){setStudioAngle('orbit');}
  studioAngle='orbit';studioYaw=(studioYaw-dx*.008)%(Math.PI*2);studioPitch=clamp(studioPitch+dy*.006,-.055,1.10);studioZoom=clamp(studioZoom*zoom,.70,1.75);studioTouched=performance.now();garageStageUI();renderDirty=true;
 }
 $('garageZoomIn').onclick=()=>studioAdjust(0,0,1.15);$('garageZoomOut').onclick=()=>studioAdjust(0,0,1/1.15);
 $('garageAuto').onclick=()=>{studioAuto=!studioAuto;if(studioAuto&&studioAngle!=='orbit')setStudioAngle('orbit');studioTouched=performance.now();garageStageUI();};
 $('garageHeadlight').onclick=()=>{studioLights=!studioLights;garageStageUI();renderDirty=true;};
-$('garageSound').onclick=()=>{if(muted){$('studioHelp').textContent='Sound is muted in game settings';return;}initAudio(false);playFx('engine-rev',.68);studioSoundUntil=performance.now()+2200;$('studioHelp').textContent='Engine preview';};
+$('garageSound').onclick=()=>{if(muted){$('garageSound').textContent='🔇';setTimeout(()=>$('garageSound').textContent='♪',1500);return;}initAudio(false);playFx('engine-rev',.68);studioSoundUntil=performance.now()+2200;$('studioHelp').textContent='Engine preview';};
 const studioStage=$('garageStage');
 studioStage.addEventListener('pointerdown',e=>{if(mode!=='garage'||e.target.closest?.('button'))return;studioPointers.set(e.pointerId,[e.clientX,e.clientY]);studioStage.setPointerCapture?.(e.pointerId);studioTouched=performance.now();});
 studioStage.addEventListener('pointermove',e=>{const old=studioPointers.get(e.pointerId);if(!old)return;const next=[e.clientX,e.clientY];let zoom=1;if(studioPointers.size>1){const other=[...studioPointers].find(([id])=>id!==e.pointerId)?.[1];if(other){const a=Math.hypot(old[0]-other[0],old[1]-other[1]),b=Math.hypot(next[0]-other[0],next[1]-other[1]);zoom=b/Math.max(8,a);}}studioPointers.set(e.pointerId,next);studioAdjust(studioPointers.size===1?next[0]-old[0]:0,studioPointers.size===1?next[1]-old[1]:0,zoom);});
@@ -1404,8 +1413,24 @@ function studioMeshes(){
 }
 function studioArchitecture(){
  if(studioRoom)return studioRoom;
- const m=[],dark=rgb('#304044'),wall=rgb('#535e60'),trim=rgb('#828e90'),light=rgb('#d8eee9');
- ground(m,-15,15,-15,15,-.012,rgb('#465052'),7);
+ const m=[],dark=rgb('#304044'),wall=rgb('#b7b5ad'),trim=rgb('#efede6'),light=rgb('#d8eee9');
+ ground(m,-15,15,-15,15,-.012,rgb('#aaa9a3'),7);
+ // Recessed graphite display platform and concentric metal trim.
+ const point=(r,t)=>[r*Math.cos(t),-.004,r*Math.sin(t)];
+ for(let i=0;i<128;i++){
+  const a=i*Math.PI/64,b=(i+1)*Math.PI/64;
+  tri.call(m,[0,-.004,0],point(1.46,b),point(1.46,a),rgb('#303235'),7);
+  for(const [r,R,color] of [[1.46,1.48,'#17191b'],[1.48,1.51,'#f6f6f4'],[1.51,1.55,'#707377'],[1.55,1.56,'#262829']])
+   quad(m,point(r,a),point(r,b),point(R,b),point(R,a),rgb(color),7);
+ }
+ for(const x of [-5.6,5.6])for(const z of [-4.2,4.2]){
+  cylinder(m,x,0,z,.22,.43,rgb('#b06543'),.31,18);
+  for(let i=0;i<24;i++){
+   const t=i*2.4,h=.65+(i%6)*.135,r=.54-i%6*.06;
+   const leaf=rgb(['#457242','#75944c','#314f33'][i%3]);
+   tri.call(m,[x,.36,z],[x+Math.sin(t)*.11,.58,z-Math.cos(t)*.11],[x+r*Math.cos(t),h,z+r*Math.sin(t)],leaf);
+  }
+ }
  // Four-sided concrete and glass studio, open sightline around the motorcycle.
  for(const side of [-1,1]){
   box(m,side*8,-.02,0,.18,4.6,16,wall);
@@ -1413,8 +1438,12 @@ function studioArchitecture(){
   for(let k=-6;k<=6;k+=3){
    box(m,side*7.8,0,k,.16,4.6,.14,trim,3);
    box(m,k,0,side*7.8,.14,4.6,.16,trim,3);
-   box(m,side*7.78,1.25,k,.075,2.3,2.67,dark,3);
-   box(m,k,1.25,side*7.78,2.67,2.3,.075,dark,3);
+   box(m,side*7.78,.58,k,.075,3.1,2.67,rgb('#b4d3e6'),8);
+   for(const y of [1.35,2.94])box(m,side*7.7,y,k,.1,.045,2.75,trim);
+   box(m,side*7.65,0,k+1.45,.54,4.6,.35,trim);
+   box(m,k+1.45,0,side*7.65,.35,4.6,.54,trim);
+   box(m,k,0,side*7.78,2.67,3.55,.075,rgb('#686964'));
+   for(let y=.45;y<3.55;y+=.45)box(m,k,y,side*7.72,2.67,.018,.05,dark);
    box(m,side*7.72,3.94,k,.07,.10,2.4,light,8);
    box(m,k,3.94,side*7.72,2.4,.10,.07,light,8);
   }
@@ -1436,7 +1465,7 @@ function studioCamera(q){
  let fit=2.08;const halfX=model.form===3?.62:.56,halfZ=model.form===3?1.27:1.20;
  for(const x of [-halfX,halfX])for(const y of [-.67,.88])for(const z of [-halfZ,halfZ]){
   const xx=x*cy+z*sy,zz=-x*sy+z*cy,yy=y*cp+zz*sp,depth=zz*cp-y*sp;
-  fit=Math.max(fit,Math.abs(xx)*1.55/(aspect*.80)-depth,Math.abs(yy)*1.55/.80-depth);
+  fit=Math.max(fit,Math.abs(xx)*1.55/(aspect*.80*(1-2*Math.abs(q.shift||0)))-depth,Math.abs(yy)*1.55/.80-depth);
  }
  const d=fit/studioZoom;
  return {yaw:studioYaw,pitch:studioPitch,cam:[Math.sin(studioYaw)*Math.cos(studioPitch)*d,.67+Math.sin(studioPitch)*d,-Math.cos(studioYaw)*Math.cos(studioPitch)*d],aspect};
@@ -1444,7 +1473,7 @@ function studioCamera(q){
 function studioDraw(){
  const q=garageLayout||{x:0,y:0,w:W,h:H},view=studioCamera(q),parts=studioMeshes(),room=studioArchitecture();
  if(!gpu){softwareStudio(q,view,parts,room);return;}
- gl.uniform1f(loc.uShowroom,1);gl.uniform1f(loc.uBikeMode,1);gl.uniform1f(loc.uNight,0);gl.uniform1f(loc.uEvening,0);gl.uniform1f(loc.uStudioLamp,studioLights?1:0);
+ gl.uniform1f(loc.uShowroom,1);gl.uniform1f(loc.uStudioShift,2*(q.shift||0));gl.uniform1f(loc.uBikeMode,1);gl.uniform1f(loc.uNight,0);gl.uniform1f(loc.uEvening,0);gl.uniform1f(loc.uStudioLamp,studioLights?1:0);
  gl.uniform1f(loc.uAspect,view.aspect);gl.uniform2f(loc.uOrbit,Math.cos(view.yaw),Math.sin(view.yaw));gl.uniform3f(loc.uCam,...view.cam);gl.uniform4f(loc.uView,Math.cos(view.pitch),Math.sin(view.pitch),1,0);
  for(const n of ['uWheel','uBikeYaw','uBikeLean','uFork','uBounce','uPart','uCarRoll'])gl.uniform1f(loc[n],0);
  const viewport=(w,h)=>gl.viewport(Math.round(q.x/W*w),Math.round((H-q.y-q.h)/H*h),Math.max(1,Math.round(q.w/W*w)),Math.max(1,Math.round(q.h/H*h)));
@@ -1480,7 +1509,7 @@ function softwareStudio(q,view,parts,room){
  }
  function mix(a,b,t){const v={mat:a.mat};for(const k of ['x','y','z','wx','wz','r','g','b'])v[k]=a[k]+(b[k]-a[k])*t;return v;}
  function raster(a,b,c){
-  const ax=w*.5+a.x*f/a.z,ay=h*.5-a.y*f/a.z,bx=w*.5+b.x*f/b.z,by=h*.5-b.y*f/b.z,cx=w*.5+c.x*f/c.z,cy=h*.5-c.y*f/c.z;
+  const ax=w*(.5+(q.shift||0))+a.x*f/a.z,ay=h*.5-a.y*f/a.z,bx=w*(.5+(q.shift||0))+b.x*f/b.z,by=h*.5-b.y*f/b.z,cx=w*(.5+(q.shift||0))+c.x*f/c.z,cy=h*.5-c.y*f/c.z;
   const area=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(area)<.0001)return;
   const minX=Math.max(0,Math.floor(Math.min(ax,bx,cx))),maxX=Math.min(w-1,Math.ceil(Math.max(ax,bx,cx))),minY=Math.max(0,Math.floor(Math.min(ay,by,cy))),maxY=Math.min(h-1,Math.ceil(Math.max(ay,by,cy)));
   if(minX>maxX||minY>maxY)return;
@@ -1624,24 +1653,20 @@ if(spawn<=0){
  }else if(!traffic.some(o=>o.x===x&&o.z>122))traffic.push(trafficVehicle(x,z,[0,1,2,3,4,5,6,7,10,11,12,13,14][Math.floor(Math.random()*13)],x<0?16:x>0?20:23,difficulty));
 }}
 const showroomPhotos=[1,2,3].map(i=>{const img=new Image();img.onload=()=>{renderDirty=true};img.src='showroom-'+i+'.webp';return img});
-$('viewBike').onclick=()=>{garageView=garageView==='showroom'?'rider':'showroom';garageStageUI();renderDirty=true};
+$('viewBike').onclick=()=>{garageView=({live:'showroom',showroom:'rider',rider:'live'})[garageView];garageStageUI();renderDirty=true};
 function riderGarageDraw(){
- const photo=showroomPhotos[Math.floor(selectedBike/4)];
- if(garageView==='showroom'&&photo.naturalWidth){
-  const q=garageLayout||{x:0,y:0,w:W,h:H},panel=document.querySelector('.garage-panel').getBoundingClientRect();
-  const portrait=innerHeight>innerWidth, left=portrait?0:panel.right+10,available=portrait?panel.top-q.y:q.h;
-  const w=photo.naturalWidth/2,h=photo.naturalHeight/2,scale=Math.min((q.w-left)/w,available/h);
-  c.save();c.translate(q.x,q.y);
-  const x=left+(q.w-left-w*scale)/2,y=(available-h*scale)/2;
-  c.fillStyle='#12191b';c.fillRect(0,0,q.w,q.h);
-  c.drawImage(photo,selectedBike%2*w+2,Math.floor(selectedBike/2)%2*h+2,w-4,h-4,x,y,w*scale,h*scale);
-  c.restore();return;
- }
- const q={...(garageLayout||{x:0,y:0,w:W,h:H})},oldW=W,oldH=H;
- const panel=$('bikeName').closest?.('.garage-panel')?.getBoundingClientRect?.();
- if(Number.isFinite(panel?.right)){if(innerHeight>innerWidth)q.h=panel.top-q.y;else{q.w-=panel.right;q.x+=panel.right}}c.save();c.translate(q.x,q.y);W=q.w;H=q.h;c.clearRect(0,0,W,H);const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#172222');bg.addColorStop(.58,'#394942');bg.addColorStop(1,'#10191a');c.fillStyle=bg;c.fillRect(0,0,W,H);if(cockpitReady)photographicCockpit(true);else{c.fillStyle='#d9e8d7';c.font='800 18px Arial';c.textAlign='center';c.fillText('RIDER VIEW',W*.62,H*.18);}W=oldW;H=oldH;c.restore();}
+ const q=garageLayout||{x:0,y:0,w:W,h:H},oldW=W,oldH=H,photo=showroomPhotos[Math.floor(selectedBike/4)];
+ c.save();c.translate(q.x,q.y);c.fillStyle='#182225';c.fillRect(0,0,q.w,q.h);
+ try{
+  W=q.w*(1+2*(q.shift||0));H=q.h;
+  if(garageView==='showroom'&&photo.naturalWidth){
+   const w=photo.naturalWidth/2,h=photo.naturalHeight/2,scale=Math.min(W/w,H/h);
+   c.drawImage(photo,selectedBike%2*w+2,Math.floor(selectedBike/2)%2*h+2,w-4,h-4,(W-w*scale)/2,(H-h*scale)/2,w*scale,h*scale);
+  }else if(cockpitReady)photographicCockpit(true);
+ }finally{W=oldW;H=oldH;c.restore()}
+}
 function rideCamera(){const now=performance.now(),impact=mode==='over'?Math.max(0,1-(now-crashTime)/500):0;return {lean:visualLean*.12+Math.sin(now*.045)*.025*impact,pitch:.054-grade()*.87+visualPitch+visualBounce*.003+Math.sin(now*.06)*.014*impact,height:1.66+visualBounce*.012};}
-function scene(){if(mode==='garage')return;if(!gpu){softwareScene();return;}gl.uniform1f(loc.uShowroom,0);gl.uniform1f(loc.uBikeMode,0);uploadRoad();gl.uniform1f(loc.uRoute,routePhase(travel));const {lean,pitch,height}=rideCamera();gl.uniform1f(loc.uNight,night?1:0);gl.uniform1f(loc.uEvening,evening?1:0);gl.uniform1f(loc.uTravel,routePhase(travel));gl.uniform1f(loc.uLampTravel,travel%LAMP_SPACE);gl.uniform4fv(loc['uCarLights[0]'],vehicleLightData());gl.uniform1f(loc.uAspect,Math.max(.3,W/H));gl.uniform4f(loc.uView,Math.cos(pitch),Math.sin(pitch),Math.cos(lean),Math.sin(lean));gl.uniform3f(loc.uCam,playerX,height,0);const base=Math.floor(travel/TILE),offset=travel%TILE;const reflected=qualityLevel===2&&reflectTarget?.ok;
+function scene(){if(mode==='garage'){if(garageView==='live')studioDraw();return;}if(!gpu){softwareScene();return;}gl.uniform1f(loc.uShowroom,0);gl.uniform1f(loc.uBikeMode,0);uploadRoad();gl.uniform1f(loc.uRoute,routePhase(travel));const {lean,pitch,height}=rideCamera();gl.uniform1f(loc.uNight,night?1:0);gl.uniform1f(loc.uEvening,evening?1:0);gl.uniform1f(loc.uTravel,routePhase(travel));gl.uniform1f(loc.uLampTravel,travel%LAMP_SPACE);gl.uniform4fv(loc['uCarLights[0]'],vehicleLightData());gl.uniform1f(loc.uAspect,Math.max(.3,W/H));gl.uniform4f(loc.uView,Math.cos(pitch),Math.sin(pitch),Math.cos(lean),Math.sin(lean));gl.uniform3f(loc.uCam,playerX,height,0);const base=Math.floor(travel/TILE),offset=travel%TILE;const reflected=qualityLevel===2&&reflectTarget?.ok;
 if(reflected){gl.bindFramebuffer(gl.FRAMEBUFFER,reflectTarget.fb);gl.viewport(0,0,reflectTarget.w,reflectTarget.h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc.uReflection,1);gl.uniform1f(loc.uQuality,0);gl.uniform2f(loc.uResolution,reflectTarget.w,reflectTarget.h);bindMaps(true);for(const car of traffic)if(car.z>-10&&car.z<235)drawTraffic(car);for(let j=0;j<=1;j++){const section=routeSection((base+j)*TILE),z=j*TILE-offset;drawTrees(terrainFor(base+j),z);
  if(section.kind==='crest'||(section.kind==='shore'&&routePhase((base+j)*TILE)===1440)){
   gl.uniform1f(loc.uReflection,2);draw(terrainFor(base+j),0,0,z);gl.uniform1f(loc.uReflection,1);
@@ -2293,7 +2318,7 @@ function photographicCockpit(preview=false){
 }
 function speedStreaks(){if((keys[' ']||boostHeld)&&mode==='play'&&nitro>0){c.save();c.globalAlpha=.25;c.strokeStyle='#efffdb';c.lineWidth=1.3;for(let i=0;i<18;i++){let a=i*2.399,t=(travel*.09+i*.13)%1,x=W/2+Math.cos(a)*W*t,y=H*.43+Math.sin(a)*H*t;c.beginPath();c.moveTo(x,y);c.lineTo(x+(x-W/2)*.17,y+(y-H*.43)*.17);c.stroke();}c.restore();}}
 
-function cockpitDraw(){c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,W,H);if(mode==='garage'){riderGarageDraw();return;}motionFx();if(night){nightGlow();lightBloom();}else if(evening){c.save();c.globalAlpha=.62;lightBloom();if(!gpu)softHalo(W*(.5+steer*.13),H*.67,H*.52,H*.22,'#fff0cb19','#e9e6d40d');c.restore();}tunnelBloom();winterTrafficFx();if(quality||region===3)weatherFx();if(quality)cinematicFx();if(cockpitReady){photographicCockpit();speedStreaks();return;}const scale=Math.min(W/920,H/480)*1.04,originX=W/2,originY=H; c.save();c.translate(originX,originY);c.scale(scale,scale);c.rotate(visualLean*.075);c.translate(visualLean*7,visualBounce);
+function cockpitDraw(){c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,W,H);if(mode==='garage'){if(garageView!=='live')riderGarageDraw();return;}motionFx();if(night){nightGlow();lightBloom();}else if(evening){c.save();c.globalAlpha=.62;lightBloom();if(!gpu)softHalo(W*(.5+steer*.13),H*.67,H*.52,H*.22,'#fff0cb19','#e9e6d40d');c.restore();}tunnelBloom();winterTrafficFx();if(quality||region===3)weatherFx();if(quality)cinematicFx();if(cockpitReady){photographicCockpit();speedStreaks();return;}const scale=Math.min(W/920,H/480)*1.04,originX=W/2,originY=H; c.save();c.translate(originX,originY);c.scale(scale,scale);c.rotate(visualLean*.075);c.translate(visualLean*7,visualBounce);
 const chrome=c.createLinearGradient(0,-210,0,-66);chrome.addColorStop(0,'#f9faf5');chrome.addColorStop(.16,'#aeb8b6');chrome.addColorStop(.36,'#e6ece9');chrome.addColorStop(.55,'#535e61');chrome.addColorStop(.72,'#bec6c3');chrome.addColorStop(1,'#2c393c');
 const tank=c.createLinearGradient(-110,0,110,0);tank.addColorStop(0,'#1c292c');tank.addColorStop(.25,'#778581');tank.addColorStop(.48,'#d5dbd5');tank.addColorStop(.70,'#83908e');tank.addColorStop(1,'#223034');
 ellipse(0,8,118,170,tank);ellipse(0,-108,57,59,chrome);ellipse(0,-112,43,45,'#293638');ellipse(0,-118,34,32,'#abbebf');const bars=[[-358,-137],[-285,-156],[-202,-194],[-174,-191],[-55,-100],[-25,-92],[25,-92],[55,-100],[174,-191],[202,-194],[285,-156],[358,-137]];path(bars,'#313b3c',20);path(bars,chrome,14);path(bars.map(([x,y])=>[x,y-3]),'#e6ebe6',3);

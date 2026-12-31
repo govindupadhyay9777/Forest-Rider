@@ -231,7 +231,7 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
 
 
 /* Two full-width showroom sheets, four interactive photographs per sheet. */
-#garage[data-view=showroom] :is(.garage-panel,.garage-stage),#garage[data-view=rider] #garageShowroom,.gallery-bike[hidden]{display:none}
+.gallery-bike[hidden]{display:none}
 #garageShowroom{position:absolute;inset:0;pointer-events:auto;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr);background:#101b18;overflow:hidden}
 #garageShowroom:before{content:"";position:absolute;inset:-40px;z-index:-1;background:var(--backdrop) center/cover;filter:blur(24px) brightness(.35)}
 .collection-bar,.collection-nav{display:flex;align-items:center;gap:14px}
@@ -461,3 +461,61 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
 @media(orientation:portrait){#garage .garage-panel{align-self:end;max-height:52%;margin:auto auto 6px;width:95%}#viewBike{top:5px;bottom:auto}}
 @media(max-height:500px){#garage .garage-bike-card{flex-basis:158px;grid-template-columns:60px auto}.bike-photo{width:60px;height:35px}#garage .garage-bike-card strong{font-size:11px}}
 #garage{background:transparent}
+
+/* Turntable garage */
+#garage{--head:clamp(44px,7vh,64px);--foot:clamp(70px,14vh,112px);--accent:#bbf751;--edge:26%}
+#garage .studio-header,#garage .studio-collection{background:linear-gradient(#232627,#101213);padding:0 1vw;gap:1vw}
+#garage .studio-header h2{text-transform:uppercase;font-style:italic}
+#garageXP{font-size:clamp(11px,1vw,16px);color:var(--accent);white-space:nowrap}
+#garage .garage-tabs{display:flex;height:100%;margin:auto}
+#garage .garage-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;height:100%;width:clamp(76px,10vw,165px);border:0;border-radius:0;background:transparent;text-transform:uppercase;font-size:clamp(11px,1vw,15px);font-weight:900}
+#garage .garage-tabs button[aria-pressed=true]{background:linear-gradient(#bbf75128,transparent);box-shadow:inset 0 3px var(--accent);color:var(--accent)}
+.garage-tabs svg{stroke:currentColor;fill:none;stroke-width:2;width:21px;height:21px}
+#garage .garage-stage{pointer-events:auto;touch-action:none;cursor:grab;outline:none}
+#garage .garage-stage .studio-tools,#garage[data-focus=false][data-view=live] .garage-stage .studio-angles{display:flex!important}
+#garage .studio-angles{left:calc(50% - var(--edge)/2)}
+#garage .studio-tools{right:auto;left:1vw;top:1vh}
+#garage #viewBike{right:1vw;top:1vh;bottom:auto;border-radius:4px}
+#garage[data-focus=true] :is(#viewBike,#collectionNext,#collectionPrev),#garage:not([data-view=live]) :is(#garageHeadlight,#garageAuto){display:none}
+#garage .garage-stage :is(#collectionNext,#collectionPrev){position:absolute;top:50%;translate:0 -50%;height:clamp(48px,10vh,82px);width:clamp(36px,5vw,72px);background:#10131566;border:1px solid #fff5;border-radius:5px;font:700 clamp(36px,6vw,64px)/.8 Arial;padding:0 0 .12em;text-shadow:0 2px 3px #0007}
+#collectionNext{right:var(--edge)}#collectionPrev{left:1%}
+#garage .garage-panel{width:24%;margin:0 1% 0 0;justify-self:end;align-self:center;padding:clamp(10px,1.4vw,24px);border:1px solid #ffffff38;border-radius:5px;background:linear-gradient(115deg,#181b1df0,#0d1011d6);box-shadow:0 10px 25px #0003;max-height:calc(100% - 90px);pointer-events:auto}
+#garage .garage-panel h2{font-size:clamp(21px,2.4vw,40px);font-style:italic;margin:4px 0 12px}
+#garage .garage-header{display:none}
+#garage .bike-type{margin:0;font-size:11px;letter-spacing:.12em;color:var(--accent)}
+#garage .bike-stats{display:grid;grid-template-columns:1fr;gap:13px;margin:0}
+#garage .bike-stats>div{display:flex;justify-content:space-between;position:relative;padding:0 0 12px;text-transform:uppercase;font-size:clamp(10px,1vw,14px);border:0}
+#garage .bike-stats>div::after{content:'';position:absolute;inset:auto 0 0;height:6px;width:100%;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 1px),#16181a 0 5%),linear-gradient(90deg,#8dd037,var(--accent) var(--rating),#ffffff25 var(--rating))}
+#garage[data-tab=specs] :is(.paint-label,.paint-options,.design-options),#garage[data-tab=paint] .bike-stats{display:none}
+#garage .paint-options{display:flex;justify-content:space-between;gap:3px}
+#garage .paint-options button{width:clamp(16px,2.25vw,34px);height:auto;aspect-ratio:1;min-width:0;min-height:0;padding:0}
+#garage .design-options{margin:0;gap:4px}
+#garage .studio-carousel{height:100%;gap:0;scrollbar-width:none}
+#garage .garage-bike-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:0 0 calc(var(--foot)*1.38);min-height:0;border-radius:0;background:#141618;border:0;border-right:1px solid #fff2;padding:4px}
+#garage .bike-photo{height:calc(var(--foot)*.62);width:calc(var(--foot)*1.11);border-radius:2px}
+#garage .garage-bike-card strong{font-size:clamp(10px,1.45vh,14px)}
+#garage .garage-bike-card small{display:none}
+#garage .garage-bike-card[aria-pressed=true]{background:#344127;box-shadow:inset 0 4px var(--accent)}
+#garage #garageUse{background:linear-gradient(#c0fb51,#8bce26);color:#131a0a;display:grid;align-content:center;justify-items:center;gap:3px;border-radius:0;border:0;font-weight:1000;font-size:clamp(12px,1.4vw,19px);width:clamp(76px,14vw,220px);height:100%;margin-right:-1vw}
+#garageUse span{font-size:1.6em}
+@media(max-height:520px) and (orientation:landscape){
+ #garage .garage-panel{padding:9px;max-height:calc(100% - 74px)}
+ #garage .bike-stats{gap:7px}#garage .bike-stats>div{padding-bottom:8px}#garage .bike-stats>div::after{height:4px}
+ #garage .garage-panel h2{margin:2px 0 6px}#garage .paint-label{display:none}#garage .design-options{grid-template-columns:1fr 1fr}
+ #garage .design-options button{padding:3px;font-size:10px;min-height:25px}
+ #garage .studio-equipped{display:none}
+}
+@media(orientation:portrait){
+ #garage[data-focus=false]{--edge:1%;--foot:86px;grid-template-rows:var(--head) minmax(0,1fr) auto var(--foot)}
+ #garage .studio-equipped,#garage .studio-header h2{display:none}
+ #garage .garage-panel{grid-row:3;width:100%;border:0;border-radius:0;max-height:30vh;margin:0;background:#15191b;padding:12px}
+ #garage .studio-collection{grid-row:4}
+ #garage .bike-stats{grid-template-columns:repeat(3,1fr);gap:8px}
+ #garage .bike-stats>div{display:grid}
+ #garage .paint-options{justify-content:start;gap:10px}
+ #garage .paint-options button{width:27px}
+ #garage .design-options{grid-template-columns:repeat(4,1fr)}
+ #garage .paint-label{display:none}
+ #garage .studio-angles{left:50%;max-width:98%;overflow:auto}
+ #garage .studio-angles button{padding:4px;font-size:10px}
+}
