@@ -1137,7 +1137,7 @@ let hydroSpawn=0,oncomingSpawn=0;
 let W=0,H=0,ratio=1,playerX=0,steer=0,speed=0,travel=0,nitro=100,traffic=[],mode='menu',last=0,countEnd=0,best=0,keys={},drag=null,boostHeld=false,brakeHeld=false,allowPortrait=false,pending=false,spawn=0,passed=0,crash=0;
 try{best=Number(localStorage.getItem('roadline-best')||0)}catch{}
 const lanes=[-4,0,4],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-function trafficVehicle(x,z,type,v){const car={x,z,type,v};if(Math.random()<.38){const lane=[0,4].indexOf(x),choices=[lane-1,lane+1].filter(i=>i>=0&&i<2).map(i=>[0,4][i]);if(choices.length){car.laneTarget=choices[Math.floor(Math.random()*choices.length)];car.laneStarted=false;car.yaw=0;car.lean=0;}}return car;}
+function trafficVehicle(x,z,type,v,difficulty=0){const car={x,z,type,v};if(Math.random()<.18+difficulty*.40){const lane=[0,4].indexOf(x),choices=[lane-1,lane+1].filter(i=>i>=0&&i<2).map(i=>[0,4][i]);if(choices.length){car.laneTarget=choices[Math.floor(Math.random()*choices.length)];car.laneStarted=false;car.yaw=0;car.lean=0;}}return car;}
 const garage=window.ForestGarage,models=garage.models;
 let selectedBike=0,bikePaint='',bikeDesign='factory',garageFrom='menu',garageFocus=false,garageLayout=null,garageView='showroom';
 try{selectedBike=Math.max(0,Math.min(7,Number(localStorage.getItem('forest-bike'))||0));bikePaint=localStorage.getItem('forest-paint-'+selectedBike)||'';bikeDesign=localStorage.getItem('forest-design-'+selectedBike)||'factory';}catch{}
@@ -1357,7 +1357,7 @@ recenterButton.onclick=()=>{calibrateTilt();tiltNotice('Hold your phone in the n
 function tiltIntent(){return tiltState==='active'?tiltValue:0;}
 function resize(){ratio=Math.min(devicePixelRatio||1,qualityLevel===2?1.5:qualityLevel===1?1.1:.8)*resolutionScale;renderDirty=true;W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);cockpit.width=canvas.width;cockpit.height=canvas.height;gl.viewport(0,0,canvas.width,canvas.height);setupReflect();prevFrame.width=Math.max(1,Math.floor(W*.45));prevFrame.height=Math.max(1,Math.floor(H*.45));prevValid=false;c.setTransform(ratio,0,0,ratio,0,0);if(mode==='garage')layoutGarage();if(pending&&(!portrait()||allowPortrait))begin();}
 function portrait(){return matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth;}
-function reset(){hydroSpawn=0;playerX=0;steer=0;speed=72;travel=0;nitro=100;passed=0;spawn=0;crash=0;rideTime=0;topSpeed=72;boostTime=0;crashTime=0;renderDirty=true;oncomingSpawn=1.4;nitroAudioOn=false;lastGear=0;traffic=[trafficVehicle(0,22,3,16),trafficVehicle(4,40,region===4?8:region===3?9:0,20),trafficVehicle(0,85,4,23),trafficVehicle(4,116,6,16),trafficVehicle(0,150,5,22)];
+function reset(){hydroSpawn=0;playerX=0;steer=0;speed=72;travel=0;nitro=100;passed=0;spawn=3.8;crash=0;rideTime=0;topSpeed=72;boostTime=0;crashTime=0;renderDirty=true;oncomingSpawn=1.4;nitroAudioOn=false;lastGear=0;traffic=[trafficVehicle(0,115,4,16),trafficVehicle(4,215,3,15)];
  if(region>=3)for(const vehicle of traffic)vehicle.v=18;
 }
 function begin(){calibrateTilt();pending=false;$('rotate').classList.add('hidden');$('start').classList.add('hidden');$('result').classList.add('hidden');reset();mode='count';lastCue=0;setState();countEnd=performance.now()+2700;$('count').classList.remove('hidden');playFx('countdown-full',.68);}
@@ -1391,7 +1391,7 @@ function update(dt,t){if(mode==='settings')return;if(mode==='count'){let n=Math.
 const intent=steeringInput();steer+=(intent-steer)*Math.min(1,dt*9);const prevX=playerX;playerX+=steer*dt*(5.4+speed*.017)*(.85+selectedModel().hand/600);if(Math.max(Math.abs(prevX),Math.abs(playerX))+bikeRadius()>=6){playerX=Math.sign(playerX)*(6-bikeRadius());
  const edge=routeSection(travel);
  end(edge.kind==='tunnel'?'Tunnel wall collision':isHydro(edge)?'Barrier collision':'Road edge collision');return;}
-const boost=(keys[' ']||boostHeld)&&nitro>0,brake=keys.s||keys.arrowdown||brakeHeld;if(boost&&!nitroAudioOn)nitroAudioOn=true;if(boost)loopFx('nitro-loop',true,.08,1);else if(nitroAudioOn){loopFx('nitro-loop',false);nitroAudioOn=false;}nitro=clamp(nitro+dt*(boost?-22:4),0,100);const target=brake?42:boost?selectedModel().top:selectedModel().top*.68;speed+=(target-speed)*Math.min(1,dt*(brake?2.6:.6+selectedModel().acc*.0025));speed-=grade()*25*dt;const delta=speed/3.6*dt;travel+=delta;rideTime+=dt;topSpeed=Math.max(topSpeed,speed);if(boost)boostTime+=dt;const currentGear=Math.min(6,Math.max(1,Math.floor(speed/31)+1));if(lastGear&&currentGear!==lastGear)playFx(currentGear>lastGear?'gear-up':'gear-down',.44);lastGear=currentGear;
+const boost=(keys[' ']||boostHeld)&&nitro>0,brake=keys.s||keys.arrowdown||brakeHeld;if(boost&&!nitroAudioOn)nitroAudioOn=true;if(boost)loopFx('nitro-loop',true,.08,1);else if(nitroAudioOn){loopFx('nitro-loop',false);nitroAudioOn=false;}nitro=clamp(nitro+dt*(boost?-22:4),0,100);const target=brake?42:boost?selectedModel().top:selectedModel().top*.68;speed+=(target-speed)*Math.min(1,dt*(brake?2.6:.6+selectedModel().acc*.0025));speed-=grade()*25*dt;const delta=speed/3.6*dt;travel+=delta;rideTime+=dt;const difficulty=clamp((rideTime-35)/240,0,1);topSpeed=Math.max(topSpeed,speed);if(boost)boostTime+=dt;const currentGear=Math.min(6,Math.max(1,Math.floor(speed/31)+1));if(lastGear&&currentGear!==lastGear)playFx(currentGear>lastGear?'gear-up':'gear-down',.44);lastGear=currentGear;
 for(const car of traffic){
  if(region===3&&!car.oncoming){car.v=18+1.6*Math.sin(rideTime*.19);car.braking=Math.cos(rideTime*.19)<-.65;}
  const carPrevX=car.x,prev=car.z;car.z+=(car.v-speed/3.6)*dt;
@@ -1399,18 +1399,18 @@ for(const car of traffic){
  const lateralSpeed=(car.x-carPrevX)/Math.max(dt,.001),yawTarget=-Math.atan2(lateralSpeed,Math.max(8,car.v))*.95;car.yaw=(car.yaw||0)+(yawTarget-(car.yaw||0))*Math.min(1,dt*9);const leanTarget=-car.yaw*.24;car.lean=(car.lean||0)+(leanTarget-(car.lean||0))*Math.min(1,dt*7);
  if(prev>0&&car.z<=0){passed++;if(car.oncoming)playFx(car.type===3||car.type===6||car.type===7?'traffic-truck':'traffic-car',.62);}const width=(car.type===3||car.type===6)?2.6:car.type===4?2.12:1.94,length=car.type===6?9:car.type===3?8:car.type===4?4.8:4.25;
  if(sweptHit(prevX-carPrevX,playerX-car.x,prev,car.z,0,width*.5+bikeRadius(),length*.5+.82)){end('Traffic collision');return;}}
-if(travel>=5000){oncomingSpawn-=dt;if(oncomingSpawn<=0){oncomingSpawn=3.8+Math.random()*1.4;const z=220+Math.random()*24;if(!traffic.some(v=>v.oncoming&&v.z>z-60&&v.z<z+60)){const fleet=[0,1,2,3,4,6,7,8],type=fleet[Math.floor(Math.random()*fleet.length)];traffic.push({x:-4,z,type,v:-(9+Math.random()*5),oncoming:true,yaw:0,lean:0});}}}
+if(travel>=5000){oncomingSpawn-=dt;if(oncomingSpawn<=0){oncomingSpawn=4.4+Math.random()*1.4-difficulty*1.2;const z=220+Math.random()*24;if(!traffic.some(v=>v.oncoming&&v.z>z-60&&v.z<z+60)){const fleet=[0,1,2,3,4,6,7,8],type=fleet[Math.floor(Math.random()*fleet.length)];traffic.push({x:-4,z,type,v:-(9+Math.random()*5),oncoming:true,yaw:0,lean:0});}}}
 traffic=traffic.filter(o=>o.z>-35&&o.z<320);spawn-=dt;
 if(spawn<=0){
- spawn=2.0+Math.random()*1.6;
+ spawn=3.6+Math.random()*1.6-difficulty*1.4;
  const x=[0,4][Math.floor(Math.random()*2)],z=region>=3?226:185;
  // A shared cruise speed keeps the reserved gaps stable even under braking.
  if(region>=3){
   if(traffic.some(o=>Math.abs(o.z-z)<(o.x===x?55:30)))return;
   const fleet=region===3?[0,1,2,3,4,6,7,7,9]:[0,1,2,3,6,8,8,8];
   const type=isHydro(routeSection(travel+z))?[3,1,6,8,0,4][hydroSpawn++%6]:fleet[Math.floor(Math.random()*fleet.length)];
-  traffic.push(trafficVehicle(x,z,type,region===3?18+1.6*Math.sin(rideTime*.19):18));
- }else if(!traffic.some(o=>o.x===x&&o.z>122))traffic.push(trafficVehicle(x,z,Math.floor(Math.random()*7),x<0?16:x>0?20:23));
+  traffic.push(trafficVehicle(x,z,type,region===3?18+1.6*Math.sin(rideTime*.19):18,difficulty));
+ }else if(!traffic.some(o=>o.x===x&&o.z>122))traffic.push(trafficVehicle(x,z,Math.floor(Math.random()*7),x<0?16:x>0?20:23,difficulty));
 }}
 function riderGarageDraw(){const q=garageLayout||{x:0,y:0,w:W,h:H},oldW=W,oldH=H;c.save();c.translate(q.x,q.y);W=q.w;H=q.h;c.clearRect(0,0,W,H);const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#172222');bg.addColorStop(.58,'#394942');bg.addColorStop(1,'#10191a');c.fillStyle=bg;c.fillRect(0,0,W,H);if(cockpitReady)photographicCockpit(true);else{c.fillStyle='#d9e8d7';c.font='800 18px Arial';c.textAlign='center';c.fillText('RIDER VIEW',W*.62,H*.18);}W=oldW;H=oldH;c.restore();}
 function scene(){if(mode==='garage')return;if(!gpu){softwareScene();return;}gl.uniform1f(loc.uShowroom,0);gl.uniform1f(loc.uBikeMode,0);uploadRoad();gl.uniform1f(loc.uRoute,routePhase(travel));const impact=mode==='over'?Math.max(0,1-(performance.now()-crashTime)/500):0;const lean=steer*.15+Math.sin(performance.now()*.045)*.025*impact,pitch=.054-grade()*.87+Math.sin(performance.now()*.06)*.014*impact+(mode==='play'?Math.sin(travel*.52)*.002:0);gl.uniform1f(loc.uNight,night?1:0);gl.uniform1f(loc.uEvening,evening?1:0);gl.uniform1f(loc.uTravel,routePhase(travel));gl.uniform1f(loc.uLampTravel,travel%LAMP_SPACE);gl.uniform4fv(loc['uCarLights[0]'],vehicleLightData());gl.uniform1f(loc.uAspect,Math.max(.3,W/H));gl.uniform4f(loc.uView,Math.cos(pitch),Math.sin(pitch),Math.cos(lean),Math.sin(lean));gl.uniform3f(loc.uCam,playerX,1.66+(mode==='play'?Math.sin(travel*1.5)*.014:0),0);const base=Math.floor(travel/TILE),offset=travel%TILE;const reflected=qualityLevel===2&&reflectTarget.ok;
