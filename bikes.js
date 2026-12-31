@@ -8,7 +8,11 @@ window.ForestGarage = (() => {
  {name:'Apex R',type:'Super sport',color:'#c32636',rim:'#89929a',top:195,acc:98,hand:92,form:0},
  {name:'Ivory 650',type:'Roadster',color:'#e6dacf',rim:'#899093',top:148,acc:74,hand:80,form:2},
  {name:'Shadow 1000',type:'Cruiser',color:'#3b3f43',rim:'#6e7476',top:146,acc:78,hand:73,form:3},
- {name:'Bronze Trail',type:'Cruiser',color:'#424248',rim:'#ab8556',top:155,acc:80,hand:75,form:3}
+ {name:'Bronze Trail',type:'Cruiser',color:'#424248',rim:'#ab8556',top:155,acc:80,hand:75,form:3},
+ {name:'Atlas 850',type:'Adventure',color:'#ef7529',rim:'#a5afb0',top:171,acc:86,hand:87,form:1},
+ {name:'Fern MX',type:'Motocross',color:'#83cf36',rim:'#414749',top:140,acc:93,hand:98,form:1},
+ {name:'Lagoon 300',type:'Scooter',color:'#197b91',rim:'#a5afb0',top:128,acc:73,hand:96,form:2},
+ {name:'Volt S',type:'Electric',color:'#f4cd20',rim:'#303539',top:185,acc:100,hand:90,form:0}
  ];
  const palette=['#d5222d','#648e9c','#e4e0d6','#34383e','#d59b46','#477b56'];
  function make(index,paint,api,design="factory"){

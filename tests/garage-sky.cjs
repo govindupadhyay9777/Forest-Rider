@@ -42,5 +42,5 @@ for(let map=0;map<regions.length;map++)for(const t of [0,1,2]){
 // Garage opened after crashing must still restore the scene when restarting.
 mode='over';setState();openGarage();selectBike(0);$('garageUse').onclick();
 assert.equal(mode,'over');begin();assert.equal(mode,'count');scene();cockpitDraw();
-console.log('120 garage/equip/start transitions across 8 bikes, 5 regions and 3 lighting modes passed; crash garage restart passed.');
+console.log('180 garage/equip/start transitions across 12 bikes, 5 regions and 3 lighting modes passed; crash garage restart passed.');
 `);
