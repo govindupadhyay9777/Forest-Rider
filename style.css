@@ -428,3 +428,22 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
 @media(orientation:portrait){#garage{--head:48px;--foot:78px}.studio-equipped{display:none}#garage .garage-panel{width:min(360px,calc(100vw - 24px));max-height:calc(100% - 16px);margin:8px 12px;padding:12px}#garage .garage-panel h2{font-size:27px;margin:4px 0 9px}#garage .bike-type{margin-top:8px}#garage .bike-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}#garage .bike-stats>div{display:grid;gap:3px;font-size:10px}#garage .paint-options{margin-bottom:9px}#garage .studio-collection{padding:5px 7px}.garage-bike-card{min-height:56px;flex-basis:120px}}
 @media(max-height:500px) and (orientation:landscape){#garage{--head:40px;--foot:67px}#garage .studio-header{padding:3px 10px}#garage .studio-header img{width:29px;height:29px}#garage .garage-panel{width:min(310px,33vw);margin-left:18px;padding:10px}#garage .garage-panel h2{font-size:25px;margin:3px 0 6px}#garage .bike-type{margin-top:5px}#garage .bike-stats{gap:3px;margin-bottom:5px}#garage .bike-stats>div{padding:3px 0;font-size:10px}#garage .paint-options{margin-bottom:5px}#garage .paint-label{margin-bottom:4px}#garage .design-options{margin-bottom:4px}.garage-bike-card{min-height:48px;padding:5px 8px}}
 .settings-recenter{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:7px 10px;border:1px solid #b9ef7566;border-radius:7px;color:#d9f6b3;background:#26342b;font-size:11px}.settings-recenter svg{width:16px;height:16px}
+/* Mobile settings use a thumb-friendly, safe-area-aware sheet. */
+@media (pointer:coarse), (max-width:700px){
+  #settingsMenu{align-items:flex-end;padding:0;}
+  #settingsMenu .settings-card{width:100%;max-width:560px;max-height:min(88dvh,760px);margin:0 auto;padding:20px max(18px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));border-radius:20px 20px 0 0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+  #settingsMenu .settings-grid{gap:9px;margin:12px 0 16px;}
+  #settingsMenu .setting-row{min-height:58px;padding:10px 13px;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;touch-action:manipulation;}
+  #settingsMenu .setting-row b{font-size:13px}#settingsMenu .setting-row small{font-size:11px}
+  #settingsMenu .control-option{min-height:48px;touch-action:manipulation}
+  #settingsMenu .settings-actions{gap:10px;margin-top:16px}
+  #settingsMenu .settings-actions button{min-height:48px;touch-action:manipulation}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #settingsMenu{align-items:center;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));}
+  #settingsMenu .settings-card{width:min(560px,92vw);max-height:calc(100dvh - 16px);padding:14px 18px;border-radius:16px;}
+  #settingsMenu .settings-card h2{font-size:28px;margin:3px 0 8px}
+  #settingsMenu .settings-grid{grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+  #settingsMenu .setting-row{min-height:48px;padding:7px 9px;}
+  #settingsMenu .settings-actions{margin-top:8px}
+}
