@@ -74,7 +74,7 @@ vec3 pathPoint(vec3 p){
   vec4 a=mix(uRoad[i],uRoad[i+1],fract(k));
   return a.xyz+vec3(p.x*cos(a.w),p.y,-p.x*sin(a.w));
  }
- float R=${ROUTE_RADIUS.toFixed(8)};float t=uRoute/ R;float a=p.z/R;float tt=t+a;float r0=R+75.*sin(3.*t)+40.*sin(7.*t)+16.*sin(15.*t)+9.*sin(35.*t);float r=R+75.*sin(3.*tt)+40.*sin(7.*tt)+16.*sin(15.*tt)+9.*sin(35.*tt)+p.x;float slope=(225.*cos(3.*t)+280.*cos(7.*t)+240.*cos(15.*t)+315.*cos(35.*t))/r0;float dx=r*cos(a)-r0;float dz=r*sin(a);float norm=sqrt(1.+slope*slope);return vec3((dx-slope*dz)/norm,p.y+40.*(sin(2.*tt)-sin(2.*t))+24.*(sin(5.*tt)-sin(5.*t))+12.*(sin(10.*tt)-sin(10.*t))+5.*(sin(25.*tt)-sin(25.*t)),(dz+slope*dx)/norm);}
+ float R=${ROUTE_RADIUS.toFixed(8)};float t=uRoute/ R;float a=p.z/R;float tt=t+a;float r0=R+75.*sin(3.*t)+40.*sin(7.*t)+16.*sin(15.*t)+5.*sin(35.*t)+3.45*sin(53.*t);float r=R+75.*sin(3.*tt)+40.*sin(7.*tt)+16.*sin(15.*tt)+5.*sin(35.*tt)+3.45*sin(53.*tt)+p.x;float slope=(225.*cos(3.*t)+280.*cos(7.*t)+240.*cos(15.*t)+175.*cos(35.*t)+182.85*cos(53.*t))/r0;float dx=r*cos(a)-r0;float dz=r*sin(a);float norm=sqrt(1.+slope*slope);return vec3((dx-slope*dz)/norm,p.y+40.*(sin(2.*tt)-sin(2.*t))+24.*(sin(5.*tt)-sin(5.*t))+12.*(sin(10.*tt)-sin(10.*t))+5.*(sin(25.*tt)-sin(25.*t)),(dz+slope*dx)/norm);}
 vec2 rot(vec2 p,float a){return vec2(p.x*cos(a)-p.y*sin(a),p.x*sin(a)+p.y*cos(a));}
 void main(){vec3 p=aPos,n=aNormal;vLocal=aPos;float material=aMat;
  if(aMat>=10.){
@@ -338,7 +338,7 @@ function makePath(id){
  const ease=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
  function heading(s){
   const u=s%1800,sector=Math.floor(s/1800);
-  if(id===3)return s*tau/LOOP+.39*Math.sin(s*tau/2700)+.105*Math.sin(s*tau/1350)+.035*Math.sin(s*tau/675);
+  if(id===3)return s*tau/LOOP+.31*Math.sin(s*tau/2700)+.077*Math.sin(s*tau/1350)+.068*Math.sin(s*tau/450);
   if(id===4){
    // Paired half-laps close at the same tangent. Both steel spans stay straight.
    const d=s%6840;
@@ -347,9 +347,11 @@ function makePath(id){
     return amplitude*Math.sin(tau*u)*Math.sin(Math.PI*u)**2;
    };
    return Math.PI*(Math.floor(s/6840)+.5*ease((d-2440)/1030)+.5*ease((d-4920)/1270))
-     +winding(970,580,.49)+winding(2710,950,.42)+winding(3740,1000,.21)+winding(6200,630,.15);
+     +winding(970,580,.49)+winding(2710,950,.42)+winding(3740,1000,.21)+winding(6200,630,.15)
+     +winding(3470,490,.17)+winding(4330,570,.22)+winding(5730,550,.19);
   }
-  if(id===1)return (sector+ease((u-680)/920))*tau/6+.14*Math.sin(s*tau/900)*ease((u-400)/300);
+  if(id===1)return (sector+ease((u-680)/920))*tau/6+.14*Math.sin(s*tau/900)*ease((u-400)/300)
+    +.125*Math.sin(s*tau/450)*ease((u-100)/240)*ease((1800-u)/180);
   return (sector*60+165*ease((u-310)/260)-105*ease((u-960)/440)+9*Math.sin(s*tau/600))*tau/360;
  }
  function height(s){
@@ -381,7 +383,9 @@ function localPoint(x,y,z,t,origin){
  return [dx*Math.cos(h)-dz*Math.sin(h)+x*Math.cos(a-h),py-oy+y,dx*Math.sin(h)+dz*Math.cos(h)-x*Math.sin(a-h),a-h];
 }
 function grade(){return region?(sample(travel+10)[1]-sample(travel-10)[1])/20:0}
-function bend(){if(!region)return 0;return Math.sin(sample(travel+18)[3]-sample(travel)[3])}
+function bend(){if(!region){
+ const [x,,z]=routePoint(0,0,18);return 2*x/Math.hypot(x,z);
+}return Math.sin(sample(travel+18)[3]-sample(travel)[3])}
 const ribbon=new Float32Array(100*4);
 function uploadRoad(){
  gl.uniform1f(loc.uRegion,region);
@@ -396,9 +400,9 @@ function uploadRoad(){
  }
  gl.uniform4fv(loc['uRoad[0]'],ribbon);
 }
-function radial(a){return RADIUS+75*Math.sin(3*a)+40*Math.sin(7*a)+16*Math.sin(15*a)+9*Math.sin(35*a);}
+function radial(a){return RADIUS+75*Math.sin(3*a)+40*Math.sin(7*a)+16*Math.sin(15*a)+5*Math.sin(35*a)+3.45*Math.sin(53*a);}
 function altitude(a){return 40*Math.sin(2*a)+24*Math.sin(5*a)+12*Math.sin(10*a)+5*Math.sin(25*a);}
-function routePoint(x,y,z,t=travel){if(region)return localPoint(x,y,z,t,sample(t));const a=z/RADIUS,b=routePhase(t)/RADIUS,tt=b+a,r0=radial(b),r=radial(tt)+x,slope=(225*Math.cos(3*b)+280*Math.cos(7*b)+240*Math.cos(15*b)+315*Math.cos(35*b))/r0,dx=r*Math.cos(a)-r0,dz=r*Math.sin(a),norm=Math.hypot(1,slope);return [(dx-slope*dz)/norm,y+altitude(tt)-altitude(b),(dz+slope*dx)/norm];}
+function routePoint(x,y,z,t=travel){if(region)return localPoint(x,y,z,t,sample(t));const a=z/RADIUS,b=routePhase(t)/RADIUS,tt=b+a,r0=radial(b),r=radial(tt)+x,slope=(225*Math.cos(3*b)+280*Math.cos(7*b)+240*Math.cos(15*b)+175*Math.cos(35*b)+182.85*Math.cos(53*b))/r0,dx=r*Math.cos(a)-r0,dz=r*Math.sin(a),norm=Math.hypot(1,slope);return [(dx-slope*dz)/norm,y+altitude(tt)-altitude(b),(dz+slope*dx)/norm];}
 function routeSection(t){const z=routePhase(t);return ROUTE_SECTIONS.find(q=>z>=q.start&&z<q.end)||ROUTE_SECTIONS[0];}
 function routeZone(t){return routeSection(t).name;}
 function inTunnel(t){return routeSection(t).kind==='tunnel';}
@@ -1550,7 +1554,7 @@ if(screen.orientation?.addEventListener)screen.orientation.addEventListener('cha
 for(const prefix of ['start','settings']){$(prefix+'Buttons').onclick=()=>chooseControls('buttons');$(prefix+'Tilt').onclick=()=>chooseControls('tilt');}
 recenterButton.onclick=()=>{calibrateTilt();tiltNotice('Hold your phone in the neutral position');};
 function tiltIntent(){return tiltState==='active'?tiltValue:0;}
-function resize(){ratio=Math.min(devicePixelRatio||1,qualityLevel===2?1.35:qualityLevel===1?1.05:.8)*resolutionScale;renderDirty=true;W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);cockpit.width=canvas.width;cockpit.height=canvas.height;gl.viewport(0,0,canvas.width,canvas.height);setupReflect();c.setTransform(ratio,0,0,ratio,0,0);if(mode==='garage')layoutGarage();if(pending&&(!portrait()||allowPortrait))begin();}
+function resize(){ratio=Math.min(devicePixelRatio||1,qualityLevel===2?1.35:qualityLevel===1?1.05:.8)*resolutionScale;renderDirty=true;W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);cockpit.width=canvas.width;cockpit.height=canvas.height;gl.viewport(0,0,canvas.width,canvas.height);setupReflect();c.setTransform(ratio,0,0,ratio,0,0);if(night)syncSky();if(mode==='garage')layoutGarage();if(pending&&(!portrait()||allowPortrait))begin();}
 function portrait(){return matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth;}
 function reset(){visualLean=0;visualBounce=0;visualPitch=0;visualPrevSpeed=72;simAccumulator=0;hydroSpawn=0;playerX=0;steer=0;speed=72;travel=0;nitro=100;passed=0;spawn=3.8;crash=0;rideTime=0;topSpeed=72;boostTime=0;crashTime=0;renderDirty=true;oncomingSpawn=1.4;nitroAudioOn=false;lastGear=0;traffic=[trafficVehicle(0,115,10+region%3,16),trafficVehicle(4,215,3,15)];
  if(region>=3)for(const vehicle of traffic)vehicle.v=18;
@@ -1797,16 +1801,34 @@ function cloudLayer(night,dusk){
  }
  g.putImageData(img,0,0);return cloud;
 }
-function skySprite(night){const dusk=evening&&!night,key=region+(night?'night':dusk?'evening':'day');if(sceneryCache.sky[key])return sceneryCache.sky[key];const a=sprite(1024,384),g=a.getContext('2d'),r=rng(night?78:195),sky=g.createLinearGradient(0,0,0,384);
+function moonStretch(){
+ const w=canvas.width/ratio||innerWidth,h=canvas.height/ratio||innerHeight;
+ return (gpu?1.06*w/(.72*h):w/(.43*h+4))*384/1024;
+}
+function skySprite(night){const dusk=evening&&!night,key=region+(night?'night':dusk?'evening':'day');if(sceneryCache.sky[key]&&(!night||sceneryCache.sky[key].stretch===moonStretch()))return sceneryCache.sky[key];const a=sprite(1024,384),g=a.getContext('2d'),r=rng(night?78:195),sky=g.createLinearGradient(0,0,0,384);
 if(dusk){
  sky.addColorStop(0,region===3?'#586f9a':'#4a577c');sky.addColorStop(.39,'#9d8eaa');
  sky.addColorStop(.67,region===1?'#ee9c62':'#eeb3a0');sky.addColorStop(1,'#ffd2a0');
 }else if(night){sky.addColorStop(0,'#061426');sky.addColorStop(.65,'#1a3049');sky.addColorStop(1,'#485b6b');}else if(region){sky.addColorStop(0,region===1?'#5085b0':region===3?'#b6cde0':'#648bb2');sky.addColorStop(.7,region===1?'#ffdfad':region===4?'#ffcea1':region===3?'#f1f7fc':'#c2ebfa');sky.addColorStop(1,region===1?'#ffba70':'#e2f1eb')}else{sky.addColorStop(0,'#506c83');sky.addColorStop(.50,'#c0a79a');sky.addColorStop(1,'#f4cf9e');}g.fillStyle=sky;g.fillRect(0,0,1024,384);if(region===3&&!night&&!dusk){g.fillStyle='#f3f8f85c';g.fillRect(0,0,1024,384);}
 g.drawImage(cloudLayer(night,dusk),0,0,1024,384);
 const sunX=night?695:dusk?680:360,sunY=night?76:dusk?124:84,glow=g.createRadialGradient(sunX,sunY,3,sunX,sunY,night?170:300);glow.addColorStop(0,night?'#d5e7f7ed':dusk?'#fff0cadf':'#fff6d9f0');glow.addColorStop(.12,night?'#98c6f36b':dusk?'#f8dd9ba1':'#f8dd9ba4');glow.addColorStop(1,'#ffffff00');g.fillStyle=glow;g.fillRect(0,0,1024,384);
-if(night){g.save();g.shadowColor='#b9d8ff';g.shadowBlur=24;g.fillStyle='#edf5ff';g.beginPath();g.arc(sunX,sunY,24,Math.PI*.39,Math.PI*1.61,false);g.quadraticCurveTo(sunX-7,sunY,sunX+8,sunY+23);g.closePath();g.fill();g.restore();}
-else{const sunFill=g.createRadialGradient(sunX-5,sunY-5,1,sunX,sunY,24);sunFill.addColorStop(0,'#fffef0');sunFill.addColorStop(.52,dusk?'#ffdfaa':'#fff2c5');sunFill.addColorStop(1,dusk?'#ffad58':'#ffe4a0');g.fillStyle=sunFill;g.beginPath();g.arc(sunX,sunY,dusk?21:18,0,6.283);g.fill();}
-if(night){for(let i=0;i<144;i++){g.globalAlpha=.22+r()*.68;g.fillStyle='#dae9ff';const sx=r()*1024,sy=r()*242,size=r()<.9?1:2;if(Math.hypot(sx-sunX,sy-sunY)>31)g.fillRect(sx,sy,size,size);}g.globalAlpha=1;}
+if(night){
+ // Counteract the stretch of the sky layer so the lunar disc stays circular.
+ const stretch=moonStretch(),crater=rng(892);
+ g.save();g.translate(sunX,sunY);g.scale(1/stretch,1);
+ const disc=g.createRadialGradient(-7,-9,2,0,0,25);
+ disc.addColorStop(0,'#fffef5');disc.addColorStop(.84,'#e0ecfd');disc.addColorStop(1,'#adcae8');
+ g.shadowColor='#adcfff';g.shadowBlur=17;g.fillStyle=disc;
+ g.beginPath();g.arc(0,0,25,0,Math.PI*2);g.fill();g.clip();g.shadowBlur=0;
+ for(let j=0;j<43;j++){
+  const x=crater()*48-24,y=crater()*48-24,radius=1+crater()**3*7;
+  const mark=g.createRadialGradient(x,y,0,x,y,radius);
+  mark.addColorStop(0,'#57729844');mark.addColorStop(1,'#819bc500');
+  g.fillStyle=mark;g.fillRect(x-radius,y-radius,radius*2,radius*2);
+ }
+ g.restore();
+}else{const sunFill=g.createRadialGradient(sunX-5,sunY-5,1,sunX,sunY,24);sunFill.addColorStop(0,'#fffef0');sunFill.addColorStop(.52,dusk?'#ffdfaa':'#fff2c5');sunFill.addColorStop(1,dusk?'#ffad58':'#ffe4a0');g.fillStyle=sunFill;g.beginPath();g.arc(sunX,sunY,dusk?21:18,0,6.283);g.fill();}
+if(night){for(let i=0;i<144;i++){g.globalAlpha=.22+r()*.68;g.fillStyle='#dae9ff';const sx=r()*1024,sy=r()*242,size=r()<.9?1:2;if(Math.hypot((sx-sunX)*moonStretch(),sy-sunY)>31)g.fillRect(sx,sy,size,size);}g.globalAlpha=1;}
 for(let i=0;i<72;i++){const x=r()*1024,y=40+r()*185,w=45+r()*165,h=3+r()*14,cloud=g.createRadialGradient(x,y,0,x,y,w);cloud.addColorStop(0,night?'#9cb4c717':dusk?'#ffc5ac49':'#f4f0df3d');cloud.addColorStop(1,'#ffffff00');g.save();g.translate(x,y);g.scale(1,h/w);g.translate(-x,-y);g.fillStyle=cloud;g.fillRect(x-w,y-w,w*2,w*2);g.restore();}
 // Layered soft cloud banks, baked once per region and time of day.
 for(let i=0;i<13;i++){const x=r()*1024,y=26+r()*126,width=40+r()*100;for(let j=0;j<5;j++){const px=x+(j-2)*width*.33,py=y+Math.sin(j*1.7+i)*7,rx=width*(.43+r()*.32),ry=9+r()*18;g.save();g.translate(px,py);g.scale(rx,ry);const mist=g.createRadialGradient(0,0,0,0,0,1);mist.addColorStop(0,night?'#a2b6cc12':dusk?'#ffcfba44':region===3?'#f8fcff91':'#f4f8ff60');mist.addColorStop(.55,night?'#a2b6cc08':dusk?'#ffcfba20':'#f4f8ff24');mist.addColorStop(1,'#ffffff00');g.fillStyle=mist;g.fillRect(-1,-1,2,2);g.restore();}}
@@ -1824,7 +1846,7 @@ if(region===3){
  }
 }
 if(region===4)cityHorizon(g,night,dusk,r);
-distantScenery(g,night,dusk,r);sceneryCache.sky[key]=a;return a;}
+distantScenery(g,night,dusk,r);if(night)a.stretch=moonStretch();sceneryCache.sky[key]=a;return a;}
 let skySource=null,skyBackground='';
 function syncSky(){
  const layer=$('rideSky'),sky=skySprite(night);
