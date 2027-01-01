@@ -1,5 +1,11 @@
 # Forest Rider changes
 
+## Traffic grounding and mobile display
+
+- Fixed the 0.73 m upward jump when steering. Body roll now uses one pivot, car wheels stay level and projected lights follow the body.
+- Added a saved Fullscreen only setting, enabled initially on touch devices reporting fullscreen support. The ride pauses on fullscreen loss and can request fullscreen again on resume.
+- Request a screen wake lock during active rides where supported. Ignore zero-sized resize events and redraw after display changes.
+
 ## Crash replays and traffic
 
 - Added a skippable impact sequence driven by speed, direction and contact type. The rider and motorcycle separate, tumble and slide with ground contact, sparks, smoke, scuffs and layered audio. Restart, Garage and Menu stay available.

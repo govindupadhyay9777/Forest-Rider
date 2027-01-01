@@ -14,6 +14,21 @@ const {resolve}=require('node:path');
   page.on('request',r=>requests.push(r.url()));
   await page.addInitScript(path=>{
    localStorage.setItem('roadline-xp','217');
+   if(path==='canvas')localStorage.setItem('fr-fullscreen-only','0');
+   if(path==='touch'){
+    let active=null;
+    Object.defineProperty(document,'fullscreenEnabled',{value:true});
+    Object.defineProperty(document,'fullscreenElement',{get:()=>active});
+    window.setFull=value=>{
+     active=value?document.documentElement:null;
+     document.dispatchEvent(new Event('fullscreenchange'));
+    };
+    Element.prototype.requestFullscreen=async()=>{if(window.deny)throw Error('denied');setFull(true)};
+    window.locks=0;
+    Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{
+     locks++;return {addEventListener(){},release(){locks--}};
+    }}});
+   }
    // Exercise the capable desktop path even when CI uses a software GPU.
    if(path==='desktop'){
     const get=WebGLRenderingContext.prototype.getExtension;
@@ -70,6 +85,16 @@ const {resolve}=require('node:path');
    click('settings');click('graphics');click('graphics');checkpoint('settings');
    if(localStorage.getItem('fr-graphics')!==(path==='canvas'?'Auto':'Low'))throw Error('quality persistence');
    click('settingsResume');checkpoint('play');click('pause');checkpoint('paused');click('resume');checkpoint('play');
+   if(path==='touch'){
+    await new Promise(resolve=>setTimeout(resolve,10));
+    if(el('fullOnlyState').textContent!=='On'||locks!==1)throw Error('missing mobile defaults '+locks);
+    setFull(false);checkpoint('paused');
+    if(locks!==0||el('displayHint').hidden)throw Error('lock or hint');
+    window.deny=true;await el('resume').onclick();checkpoint('paused');
+    window.deny=false;await el('resume').onclick();checkpoint('play');
+    click('settings');click('fullOnly');setFull(false);click('settingsResume');checkpoint('play');
+    if(localStorage.getItem('fr-fullscreen-only')!=='0')throw Error('fullscreen preference');
+   }
    window.advance=checkpoint;
    window.states=states;
   },path);
