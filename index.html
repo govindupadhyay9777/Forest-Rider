@@ -14,7 +14,7 @@
   <canvas id="cockpit" aria-label="Motorcycle cockpit"></canvas>
   <div class="hud">
     <div class="race-info"><div class="mini-stat"><span>DISTANCE</span><strong id="distance">0.00 <small>km</small></strong></div><div class="mini-stat"><span>SCORE</span><strong id="liveScore">0</strong></div></div>
-    <div class="speed"><div class="speed-readout"><strong id="speed">72</strong><div class="speed-unit"><span>KM/H</span><small id="gear" aria-label="Estimated gear">3</small></div></div><div id="revBar" class="rev-bar"></div></div>
+    <div class="speed"><div class="speed-readout"><strong id="speed">0</strong><div class="speed-unit"><span>KM/H</span><small id="gear" aria-label="Current gear">1</small></div></div><div id="revBar" class="rev-bar"></div></div>
     <div class="right"><span>NITRO</span><div class="meter"><i id="nitro"></i></div><span id="best">BEST 0.00 KM</span></div>
   </div>
   <div class="route-map"><canvas id="minimap" width="124" height="92" aria-label="Mountain loop minimap"></canvas><div id="routeLabel">Cedar forest · Lap 1</div><div id="routeProgress">0.00 / 10.80 km</div></div><div class="render-indicator"><i></i><span id="fps">60 FPS</span></div>
@@ -49,7 +49,7 @@
         <p class="key-hint">A / D or arrows to steer · S brake · Space boost</p>
       </div>
     </div>
-    <div class="menu-footer"><span>ENDLESS RIDE</span><span id="menuTime">DAY MODE</span></div>
+    <div class="menu-footer"><span>ENDLESS RIDE · NO FINISH</span><span id="menuTime">DAY MODE</span></div>
   </div>
   <div id="garage" class="garage-overlay hidden" role="dialog" aria-label="Motorcycle garage">
 <header class="studio-header"><button id="collectionBack" aria-label="Back to start screen" title="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5-7 7 7 7"/></svg></button><img src="logo.png" alt="Forest Rider"><h2>Garage</h2><div class="garage-tabs"><button id="showSpecs" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 18a10 10 0 1 1 18 0H3zm9-4 5-6"/></svg>Specs</button><button id="showPaint" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 3h15v7H3zM18 6h3v7H11v3m-1 0h2v6h-2z"/></svg>Paint</button></div><span class="studio-equipped">Equipped <b id="equippedName"></b></span><b id="garageXP"></b><button id="garageRegion" aria-label="Choose Region" title="Choose Region"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg></button></header>
@@ -112,6 +112,7 @@
       </div>
     </section>
   </div>
+  <div id="tutorial" class="overlay hidden" role="dialog" aria-label="First ride tutorial"><div class="panel tutorial-card"><div class="eyebrow">FIRST RIDE</div><h2>Learn the road.</h2><p class="tutorial-touch">Touch mode · use the left and right arrows to steer, the brake to slow down, and the lightning button for nitro.</p><p class="tutorial-keyboard">Keyboard mode · use A/D or the arrow keys to steer, S to brake, and Space for nitro.</p><button id="tutorialSkip" class="primary">START RIDE</button></div></div>
   <div id="count" class="hidden" aria-live="off"></div><div id="notice" role="status"></div>
 </main>
 <script src="music.js?v=forest-audio-13"></script>

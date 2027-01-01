@@ -34,7 +34,7 @@ for(let map=0;map<regions.length;map++)for(const t of [0,1,2]){
   assert.equal(skyLayer.classList.contains('night'),t===2);
   assert.equal(skyLayer.classList.contains('evening'),t===1);
   assert.equal(skySprite(night),originalSky);assert.equal(LOOP,length);
-  assert.equal(travel,0);assert.equal(speed,72);
+  assert.equal(travel,0);assert.equal(speed,0);
  }
  // Render one initial ride frame for each region/time combination.
  scene();cockpitDraw();
