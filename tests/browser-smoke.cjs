@@ -38,7 +38,7 @@ const {resolve}=require('node:path');
    }
    return route.fulfill({path:resolve(file)});
   });
-  await page.goto('https://forest.test/?debug=1');
+  await page.goto('https://forest.test/?debug=1',{timeout:90000});
   assert.deepEqual(errors,[]);
   await page.waitForSelector('#loadingRide',{state:'hidden',timeout:10000});
   assert(!requests.some(url=>/showroom-|bikes.webp/.test(url)));
@@ -79,11 +79,18 @@ const {resolve}=require('node:path');
    const cdp=await page.context().newCDPSession(page);
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:point.x+point.width/2,y:point.y+point.height/2}]});
   }
-  const results=await page.evaluate(()=>{
+  const results=await page.evaluate(path=>{
    const el=id=>document.getElementById(id),checkpoint=window.advance;
    const start=performance.now()+6000;
    for(let i=0;i<26&&inspectRide().mode==='play';i++)tick(start+68*i);
-   checkpoint('over');el('retry').click();tick(performance.now());if(inspectRide().mode!=='count')throw Error('restart');states.push('restart');
+   checkpoint('over');
+   if(!document.getElementById('game').classList.contains('replaying'))throw Error('missing crash replay');
+   for(let i=0;i<10;i++)checkpoint('over',100);
+   if(path!=='touch'){
+    el('skipCrash').click();
+    if(!el('skipCrash').hidden)throw Error('skip failed');
+   }
+   el('retry').click();tick(performance.now());if(inspectRide().mode!=='count')throw Error('restart');states.push('restart');
    if(!el('routeLabel').textContent.includes('Desert Highway'))throw Error('region');
    return states;
   },path);

@@ -1,5 +1,11 @@
 # Forest Rider changes
 
+## Crash replays and traffic
+
+- Added a skippable impact sequence driven by speed, direction and contact type. The rider and motorcycle separate, tumble and slide with ground contact, sparks, smoke, scuffs and layered audio. Restart, Garage and Menu stay available.
+- Updated traffic bodywork, lights, steering, suspension, spacing and braking. Added regression coverage for vehicle hits, roadside contact, rider articulation and replay exits.
+- Auto starts at High on WebGL and adjusts distant detail after sustained frame pressure. Manual presets, existing saves, reflection safety checks and the separate Canvas fallback remain available.
+
 ## Adaptive graphics
 
 ### Findings

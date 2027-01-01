@@ -199,3 +199,98 @@ window.ForestGarage = (() => {
  }
  return {models,palette,make};
 })();
+
+// Column-major transforms shared by the WebGL and CPU impact renderers.
+window.ForestImpact=(()=>{
+ const {sin,cos,PI}=Math;
+ const add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,f)=>a.map(v=>v*f);
+ const unit=a=>mul(a,1/(Math.hypot(...a)||1));
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const basis=(x,y,z,p)=>[...x,0,...y,0,...z,0,...p,1];
+ const at=(m,x,y,z,w=1)=>[0,1,2].map(i=>m[i]*x+m[i+4]*y+m[i+8]*z+w*m[i+12]);
+ const matrix=fn=>{
+  const p=fn(0,0,0),axis=(...a)=>add(fn(...a),mul(p,-1));
+  return basis(axis(1,0,0),axis(0,1,0),axis(0,0,1),p);
+ };
+ function rotate(x,y,z,roll,pitch,yaw){
+  [y,z]=[y*cos(pitch)-z*sin(pitch),z*cos(pitch)+y*sin(pitch)];
+  [x,y]=[x*cos(roll)-y*sin(roll),y*cos(roll)+x*sin(roll)];
+  return [x*cos(yaw)-z*sin(yaw),y,z*cos(yaw)+x*sin(yaw)];
+ }
+ function smooth(t){t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)}
+ function hop(t,d,h){const p=t/d;return p>0&&p<1?4*h*p*(1-p):0}
+ function bikePose(parts,t,s,force){
+  const drop=smooth((t-.055)/.58),slide=smooth(t/1.75);
+  const roll=s*(1.42*drop+sin(14*t)*.3*force*Math.exp(-2*t)+.18*hop(t-.64,.24,1));
+  const pitch=-force*(.62*sin(Math.min(PI,t*5.1))+.14*hop(t-.63,.3,1));
+  const fork=s*.52*smooth(t/.16)*(1-.42*slide),compression=.115*force*hop(t,.23,1);
+  let min=Infinity;
+  const matrices=parts.map(({part,pivot,wheelY,mesh})=>{
+   const m=matrix((x,y,z)=>{
+    if(part>=2){
+     const spin=-(9+force*65)*(1-Math.exp(-2*t))*.5;
+     [x,y,z]=rotate(x,y-wheelY,z-pivot,0,spin,0);
+     y+=wheelY;z+=pivot;
+    }
+    if(part===1||part===2){
+     if(part===2){y+=compression;z-=compression*.34}
+     [x,y,z]=rotate(x,y,z-.42,0,0,fork);z+=.42;
+    }
+    return rotate(x,y-.48,z,roll,pitch,s*(.15*drop+.94*slide));
+   });
+   const data=mesh.support||mesh.data,stride=mesh.support?3:10;
+   for(let i=0;i<data.length;i+=stride)min=Math.min(min,m[1]*data[i]+m[5]*data[i+1]+m[9]*data[i+2]+m[13]);
+   return m;
+  });
+  const air=force*(hop(t-.09,.49,.36)+hop(t-.6,.23,.098)+hop(t-.84,.14,.028));
+  for(const m of matrices)m[13]+=.023-min+air;
+  return {matrices,air,roll,compression};
+ }
+ // A constrained fall: fixed bone lengths, local joint angles and ground support.
+ function riderPose(t,s,force){
+  const release=smooth((t-.045)/.36),fall=smooth((t-.10)/.64),settle=smooth((t-.76)/.94);
+  const twist=s*(1.05*fall+(PI-1.05)*settle);
+  const rotation=(x,y,z)=>rotate(x*cos(twist)-z*sin(twist),y,x*sin(twist)+z*cos(twist),
+   -s*.39*fall*(1-settle),.33+1.16*fall+.08*settle,-s*.42*fall);
+  const shapes=[],joints=[];
+  function sphere(p,x,y,z,color){
+   shapes.push({color,m:basis(rotation(x,0,0),rotation(0,y,0),rotation(0,0,z),p)});
+  }
+  function bone(a,dir,len,r,color){
+   const y=unit(rotation(...dir)),x=unit(cross(y,Math.abs(y[2])<.85?[0,0,1]:[1,0,0])),z=cross(x,y);
+   const b=add(a,mul(y,len));
+   joints.push({a,b,len});
+   shapes.push({color,m:basis(mul(x,r),mul(y,len/2+r*.53),mul(z,r),add(a,mul(y,len/2)))});
+   return b;
+  }
+  const hip=[0,0,0],chest=bone(hip,[0,1,0],.48,.19,'jacket');
+  sphere(hip,.19,.14,.15,'suit');
+  sphere(add(chest,rotation(0,-.11,-.09)),.18,.225,.098,'armor');
+  sphere(add(chest,rotation(0,-.09,-.183)),.143,.025,.014,'stripe');
+  const helmet=add(chest,rotation(0,.244,.052));
+  sphere(helmet,.159,.181,.188,'helmet');
+  sphere(add(helmet,rotation(0,.025,.085)),.163,.092,.132,'visor');
+  sphere(add(helmet,rotation(0,.052,-.158)),.095,.021,.032,'stripe');
+  for(const side of [-1,1]){
+   const flail=side*sin(t*8)*release*(1-settle);
+   const shoulder=add(chest,rotation(side*.19,-.03,0));
+   sphere(shoulder,.103,.11,.115,'armor');
+   const elbow=bone(shoulder,[side*(.39+.5*release),-.95+release*(.93+flail),.16+.6*release-.66*fall],.305,.079,'jacket');
+   sphere(elbow,.081,.083,.081,'armor');
+   const hand=bone(elbow,[side*(.03+.52*flail),-.17+release*.85,.98-.88*fall],.278,.068,'suit');
+   sphere(hand,.067,.079,.086,'glove');
+   const pelvis=add(hip,rotation(side*.122,0,0));
+   const knee=bone(pelvis,[side*(.36+.25*flail),-.61-.55*release,.94-.72*release+.15*settle],.422,.107,'suit');
+   sphere(knee,.099,.112,.098,'armor');
+   const foot=bone(knee,[side*.04,-.97,-.87+.56*release+.31*flail],.423,.084,'boot');
+   sphere(add(foot,rotation(0,0,.055)),.083,.079,.143,'boot');
+  }
+  let min=Infinity;
+  for(const {m} of shapes)min=Math.min(min,m[13]-Math.hypot(m[1],m[5],m[9]));
+  const air=hop(t-.055,.72,.54*force)+hop(t-.79,.21,.082*force)+hop(t-1.01,.14,.028*force);
+  const lift=Math.max(.81*(1-fall),.025-min)+air;
+  for(const {m} of shapes)m[13]+=lift;
+  return {shapes,joints,air};
+ }
+ return {bikePose,riderPose,smooth,at};
+})();
