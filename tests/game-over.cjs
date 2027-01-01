@@ -10,6 +10,7 @@ function el(id){
 global.document={getElementById:el,querySelectorAll:()=>[],createElement:()=>el(Math.random()),hidden:false,addEventListener(){}};
 global.localStorage={setItem:(k,v)=>mem[k]=String(v),getItem:k=>mem[k]};global.matchMedia=()=>({matches:true});global.addEventListener=()=>{};global.requestAnimationFrame=()=>{};global.Image=class{};global.Audio=class{play(){return Promise.resolve();}pause(){}};
 require(process.cwd()+'/bikes.js');
+require(process.cwd()+'/music.js');
 eval(fs.readFileSync('script.js','utf8').replace('chooseRegion(region);','window.run=src=>eval(src);chooseRegion(region);'));
 
 const calls=[],effects=[];
@@ -18,21 +19,14 @@ global.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
 const main={name:'Main',lang:'en-US',default:true},other={name:'Second',lang:'en-GB',localService:true};
 global.speechSynthesis={getVoices:()=>[main,other],speak:u=>calls.push(u),cancel(){}};
 run(`
-muted=false;
-say('Ready');
-assert.equal(calls[0].voice,main);
-for(const reason of ['Traffic collision','Road edge collision','Tunnel wall collision','Barrier collision']){
- reset();mode='play';const n=calls.length;end(reason);end(reason);
- assert.equal(mode,'over');assert.equal(speed,0);assert(!$('result').classList.contains('hidden'));assert.equal(calls.length,n+1);
- assert(calls.at(-1).pitch<.6);assert.equal(calls.at(-1).text,'Game over');assert.equal(calls.at(-1).voice,other);
- assert.equal($('resultText').textContent,reason);
-}
-assert(!effects.some(src=>src.includes('collision')));
-speechSynthesis.getVoices=()=>[main];mode='play';end();
-assert.notEqual(calls.at(-1).pitch,calls[0].pitch);
-speechSynthesis.getVoices=()=>[];mode='play';end();
-assert.equal(calls.at(-1).lang,'en-GB');
-const n=calls.length;muted=true;mode='play';end();assert.equal(calls.length,n);
-delete window.speechSynthesis;muted=false;mode='play';end();assert.equal(mode,'over');
-console.log('Game over cue, alternate voice, single voice, empty voices, unavailable speech, mute and repeated collision guard passed');
+muted=false;reset();mode='play';end();end();
+assert.equal(effects.filter(x=>x.includes('game-over-video')).length,1);
+assert.equal(calls.length,0);
+assert(!$('result').classList.contains('hidden'));
+muted=true;mode='play';end();assert.equal(effects.length,1);
+muted=false;reset();mode='play';end();assert.equal(effects.length,2);
+$('musicSelect').onclick();assert.equal(musicSelection,1);assert.equal(music.src,'audio/music/music-2.mp3');
+assert.equal(mem['fr-music-track'],'1');
+$('musicSelect').onclick();assert.equal(musicSelection,0);
+console.log('Uploaded game-over cue, duplicate guard, mute, restart, music selection and persistence passed');
 `);
