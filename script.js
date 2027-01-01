@@ -1625,8 +1625,8 @@ canvas.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id)drag.ta
 for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{if(drag&&drag.id===e.pointerId)drag=null});
 function hold(id,fn){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);fn(true)});for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,()=>fn(false));}
 hold('left',v=>keys.arrowleft=v);hold('right',v=>keys.arrowright=v);hold('boost',v=>boostHeld=v);hold('brake',v=>brakeHeld=v);
-function end(reason='Traffic collision'){if(mode!=='play')return;mode='over';setState();crash=1;crashTime=performance.now();const km=travel/1000,record=km>best,score=Math.floor(travel)+passed*100,xp=Math.floor(score/10);if(record)best=km;totalXP+=xp;try{localStorage.setItem('roadline-best',best);localStorage.setItem('roadline-xp',totalXP)}catch{}
-$('resultLabel').textContent='RIDE ENDED';$('resultText').textContent=reason;$('finalScore').textContent=score.toLocaleString();$('earnedReward').textContent='+'+xp.toLocaleString()+' XP';$('totalReward').textContent=totalXP.toLocaleString()+' XP total';$('statDistance').textContent=km.toFixed(2)+' km';$('statPassed').textContent=passed;$('statDuration').textContent=formatTime(rideTime);$('statSpeed').textContent=Math.round(topSpeed)+' km/h';$('statNitro').textContent=boostTime.toFixed(1)+' s';$('statBest').textContent=best.toFixed(2)+' km';$('resultHighlight').textContent=record?'✦ New personal best distance!':passed>0?'✦ '+passed+' successful overtakes':'✦ Top speed '+Math.round(topSpeed)+' km/h';say('Game over',true);$('result').classList.remove('hidden');$('retry').focus({preventScroll:true});release();}
+function end(reason='Traffic collision'){if(mode!=='play')return;mode='over';setState();crash=1;crashTime=performance.now();speed=0;release();updateAudio();renderDirty=true;const km=travel/1000,record=km>best,score=Math.floor(travel)+passed*100,xp=Math.floor(score/10);if(record)best=km;totalXP+=xp;try{localStorage.setItem('roadline-best',best);localStorage.setItem('roadline-xp',totalXP)}catch{}
+$('resultLabel').textContent='RIDE ENDED';$('resultText').textContent=reason;$('finalScore').textContent=score.toLocaleString();$('earnedReward').textContent='+'+xp.toLocaleString()+' XP';$('totalReward').textContent=totalXP.toLocaleString()+' XP total';$('statDistance').textContent=km.toFixed(2)+' km';$('statPassed').textContent=passed;$('statDuration').textContent=formatTime(rideTime);$('statSpeed').textContent=Math.round(topSpeed)+' km/h';$('statNitro').textContent=boostTime.toFixed(1)+' s';$('statBest').textContent=best.toFixed(2)+' km';$('resultHighlight').textContent=record?'✦ New personal best distance!':passed>0?'✦ '+passed+' successful overtakes':'✦ Top speed '+Math.round(topSpeed)+' km/h';$('result').classList.remove('hidden');say('Game over',true);$('retry').focus({preventScroll:true});release();}
 function update(dt,t){if(mode==='settings')return;if(mode==='count'){let n=Math.min(3,Math.ceil((countEnd-t)/900));$('count').textContent=n>0?n:'GO';if(n!==lastCue&&n>0){lastCue=n;say(String(n));}if(t>=countEnd){mode='play';setState();$('count').classList.add('hidden');say('Go!');}return;}if(mode!=='play')return;
 const intent=steeringInput();steer+=(intent-steer)*Math.min(1,dt*9);const prevX=playerX;playerX+=steer*dt*(5.4+speed*.017)*(.85+selectedModel().hand/600);if(Math.max(Math.abs(prevX),Math.abs(playerX))+bikeRadius()>=6){playerX=Math.sign(playerX)*(6-bikeRadius());
  const edge=routeSection(travel);
@@ -2385,9 +2385,9 @@ function say(words,gameOver=false){
   const u=new SpeechSynthesisUtterance(words);
   if(voice)u.voice=voice;
   u.lang=voice?.lang|| (gameOver?'en-GB':'en-US');
-  u.rate=gameOver?.86:1.1;
-  u.pitch=gameOver?(voice===regular?1.24:1.03):.88;
-  u.volume=gameOver?.64:.8;
+  u.rate=gameOver?.72:1.1;
+  u.pitch=gameOver?.48:.88;
+  u.volume=gameOver?.70:.8;
   synth.cancel();synth.speak(u);
  }catch{}
 }

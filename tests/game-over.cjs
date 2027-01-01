@@ -23,8 +23,8 @@ say('Ready');
 assert.equal(calls[0].voice,main);
 for(const reason of ['Traffic collision','Road edge collision','Tunnel wall collision','Barrier collision']){
  reset();mode='play';const n=calls.length;end(reason);end(reason);
- assert.equal(mode,'over');assert.equal(calls.length,n+1);
- assert.equal(calls.at(-1).text,'Game over');assert.equal(calls.at(-1).voice,other);
+ assert.equal(mode,'over');assert.equal(speed,0);assert(!$('result').classList.contains('hidden'));assert.equal(calls.length,n+1);
+ assert(calls.at(-1).pitch<.6);assert.equal(calls.at(-1).text,'Game over');assert.equal(calls.at(-1).voice,other);
  assert.equal($('resultText').textContent,reason);
 }
 assert(!effects.some(src=>src.includes('collision')));
