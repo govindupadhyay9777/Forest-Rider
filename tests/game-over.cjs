@@ -20,11 +20,13 @@ const main={name:'Main',lang:'en-US',default:true},other={name:'Second',lang:'en
 global.speechSynthesis={getVoices:()=>[main,other],speak:u=>calls.push(u),cancel(){}};
 run(`
 muted=false;reset();mode='play';end();end();
-assert.equal(effects.filter(x=>x.includes('game-over-video')).length,1);
-assert.equal(calls.length,0);
+assert.equal(effects.filter(x=>x.includes('game-over-once')).length,1);
+playGameOver();assert.equal(effects.length,1);assert.equal(calls.length,0);
 assert(!$('result').classList.contains('hidden'));
 muted=true;mode='play';end();assert.equal(effects.length,1);
 muted=false;reset();mode='play';end();assert.equal(effects.length,2);
+$('gameOverSound').onclick();reset();mode='play';end();assert.equal(effects.length,2);assert.equal(mem['fr-game-over-sound'],'off');
+$('gameOverSound').onclick();reset();mode='play';end();assert.equal(effects.length,3);
 $('musicSelect').onclick();assert.equal(musicSelection,1);assert.equal(music.src,'audio/music/music-2.mp3');
 assert.equal(mem['fr-music-track'],'1');
 $('musicSelect').onclick();assert.equal(musicSelection,0);

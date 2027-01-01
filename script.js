@@ -142,7 +142,7 @@ vec3 snowTex=vec3(.5);
 vec2 uv=abs(n.y)>.6?vec2(vPos.x,vPos.z+uTravel)*.325:vec2(vLocal.x+vLocal.z,vLocal.y)*.65;
 vec4 t=texture2D(uSurface,uv);float rough=road?mix(.43,.76,t.g):metal?.34:foliage?.9:.62;float metallic=metal?.32:road?.04:0.;
 vec3 base=vCol;if(road||foliage)base*=mix(.65,1.22,t.r);else if(metal)base*=mix(.92,1.05,t.r);else base*=mix(.82,1.13,t.r);
-if(foliage){float detail=texture2D(uSurface,uv*3.).r;base*=mix(.67,1.28,detail);}if(road){float lane=mod(vPos.x+2.,4.)-2.;float tracks=1.-smoothstep(.15,.50,abs(abs(lane)-.62));float aggregate=texture2D(uSurface,uv*4.).r;float patches=texture2D(uSurface,uv*(87./702.)).r;base*=mix(.73,1.20,aggregate)*mix(.77,1.15,patches)*(1.-tracks*.16);if(uQuality>.5)n=normalize(n+vec3((t.b-.5)*.31,0.,(t.a-.5)*.31));}
+if(foliage){float detail=texture2D(uSurface,uv*3.).r;base*=mix(.67,1.28,detail);}if(road){float lane=mod(vPos.x+2.,4.)-2.;float tracks=1.-smoothstep(.15,.50,abs(abs(lane)-.62));float aggregate=texture2D(uSurface,uv*4.).r;float patches=texture2D(uSurface,uv*(87./702.)).r;base*=mix(.86,1.10,aggregate)*mix(.88,1.08,patches)*(1.-tracks*.16);if(uQuality>.5)n=normalize(n+vec3((t.b-.5)*.14,0.,(t.a-.5)*.14));}
 if(snow||ice){
  // World-aligned, mipmapped snow crystals, packed snow and gentle drift texture.
  vec2 suv=vec2(vPos.x,routeZ)*.21+vec2(vPos.y*.19,0.);
@@ -274,7 +274,7 @@ const inst=gpu?gl.getExtension('ANGLE_instanced_arrays'):null;const anis=gpu?(gl
 const mobileDevice=matchMedia('(pointer:coarse)').matches;
 // High is the only exposed graphics preset, including on mobile.
 let qualityLevel=2,quality=true,reflectTarget=null;
-function texture(w,h,pixels,repeat=true){const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);if(repeat){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(anis)gl.texParameterf(gl.TEXTURE_2D,anis.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(anis.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}return tex;}
+function texture(w,h,pixels,repeat=true){const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);if(repeat){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(anis)gl.texParameterf(gl.TEXTURE_2D,anis.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(anis.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}return tex;}
 // Periodic multi-scale value noise for a seamless snow albedo, roughness
 // and tiny normal perturbations, generated once rather than every frame.
 function snowTexture(){
@@ -1583,9 +1583,9 @@ if(screen.orientation?.addEventListener)screen.orientation.addEventListener('cha
 for(const prefix of ['start','settings']){$(prefix+'Buttons').onclick=()=>chooseControls('buttons');$(prefix+'Tilt').onclick=()=>chooseControls('tilt');}
 recenterButton.onclick=()=>{calibrateTilt();tiltNotice('Hold your phone in the neutral position');};
 function tiltIntent(){return tiltState==='active'?tiltValue:0;}
-function resize(){ratio=Math.min(devicePixelRatio||1,qualityLevel===2?1.35:qualityLevel===1?1.05:.8)*resolutionScale;renderDirty=true;W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);cockpit.width=canvas.width;cockpit.height=canvas.height;gl.viewport(0,0,canvas.width,canvas.height);setupReflect();c.setTransform(ratio,0,0,ratio,0,0);if(night)syncSky();if(mode==='garage')layoutGarage();if(pending&&(!portrait()||allowPortrait))begin();}
+function resize(){ratio=Math.min(devicePixelRatio||1,qualityLevel===2?(mobileDevice?1.6:2):qualityLevel===1?1.05:.8)*resolutionScale;renderDirty=true;W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);cockpit.width=canvas.width;cockpit.height=canvas.height;gl.viewport(0,0,canvas.width,canvas.height);setupReflect();c.setTransform(ratio,0,0,ratio,0,0);if(night)syncSky();if(mode==='garage')layoutGarage();if(pending&&(!portrait()||allowPortrait))begin();}
 function portrait(){return matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth;}
-function reset(){stopGameOver();visualLean=0;visualBounce=0;visualPitch=0;visualPrevSpeed=72;simAccumulator=0;hydroSpawn=0;playerX=0;steer=0;speed=72;travel=0;nitro=100;passed=0;spawn=3.8;crash=0;rideTime=0;topSpeed=72;boostTime=0;crashTime=0;renderDirty=true;oncomingSpawn=1.4;nitroAudioOn=false;lastGear=0;traffic=[trafficVehicle(0,115,10+region%3,16),trafficVehicle(4,215,3,15)];
+function reset(){stopGameOver();gameOverPlayed=false;visualLean=0;visualBounce=0;visualPitch=0;visualPrevSpeed=72;simAccumulator=0;hydroSpawn=0;playerX=0;steer=0;speed=72;travel=0;nitro=100;passed=0;spawn=3.8;crash=0;rideTime=0;topSpeed=72;boostTime=0;crashTime=0;renderDirty=true;oncomingSpawn=1.4;nitroAudioOn=false;lastGear=0;traffic=[trafficVehicle(0,115,10+region%3,16),trafficVehicle(4,215,3,15)];
  if(region>=3)for(const vehicle of traffic)vehicle.v=18;
 }
 function begin(){calibrateTilt();pending=false;$('rotate').classList.add('hidden');$('start').classList.add('hidden');$('result').classList.add('hidden');reset();mode='count';lastCue=0;setState();restoreRideScene();countEnd=performance.now()+2700;$('count').classList.remove('hidden');playFx('countdown-full',.68);}
@@ -2358,12 +2358,15 @@ function setTimeMode(value,announce=false){
 }
 $('night').onclick=()=>setTimeMode(timeMode+1,true);
 let noticeTimer=0,lastCue=0,ac=null,engine=null,engine2=null,motorGain=null,motorFilter=null,music=null,playingMusic=false,musicStartPending=false,musicStartToken=0,musicBlocked=false,nitroAudioOn=false,lastGear=0;
-let musicSelection=0,gameOverClip=null;
+let musicSelection=0,gameOverClip=null,gameOverPlayed=false,gameOverEnabled=true;
+try{gameOverEnabled=localStorage.getItem('fr-game-over-sound')!=='off'}catch{}
+function gameOverSettingUI(){$('gameOverChoice').textContent=gameOverEnabled?'On · once':'Off';$('gameOverSound').setAttribute('aria-pressed',String(gameOverEnabled))}
+$('gameOverSound').onclick=()=>{gameOverEnabled=!gameOverEnabled;if(!gameOverEnabled)stopGameOver();try{localStorage.setItem('fr-game-over-sound',gameOverEnabled?'on':'off')}catch{}gameOverSettingUI()};gameOverSettingUI();
 try{musicSelection=Number(localStorage.getItem('fr-music-track'))===1?1:0}catch{}
 const musicTracks=[window.ROADLINE_MUSIC,'audio/music/music-2.mp3'];
 function stopGameOver(){if(gameOverClip){gameOverClip.pause();gameOverClip.currentTime=0}}
-function prepareGameOver(){if(!gameOverClip){gameOverClip=new Audio('audio/sfx/game-over-video.mp3');gameOverClip.preload='auto';gameOverClip.volume=.65;gameOverClip.load?.()}}
-function playGameOver(){if(muted)return;prepareGameOver();stopGameOver();if(window.speechSynthesis)speechSynthesis.cancel();try{const pending=gameOverClip.play();pending?.catch(()=>{});}catch{}}
+function prepareGameOver(){if(!gameOverClip){gameOverClip=new Audio('audio/sfx/game-over-once.mp3');gameOverClip.loop=false;gameOverClip.preload='auto';gameOverClip.volume=.65;gameOverClip.load?.()}}
+function playGameOver(){if(gameOverPlayed)return;gameOverPlayed=true;if(muted||!gameOverEnabled)return;prepareGameOver();stopGameOver();if(window.speechSynthesis)speechSynthesis.cancel();try{const pending=gameOverClip.play();pending?.catch(()=>{});}catch{}}
 $('musicChoice').textContent='Music '+(musicSelection+1);
 $('musicSelect').onclick=()=>{
  stopBackgroundMusic();musicSelection=1-musicSelection;music=null;musicBlocked=false;
