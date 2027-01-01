@@ -1345,6 +1345,12 @@ let rideTime=0,topSpeed=0,boostTime=0,totalXP=0,pauseFrom="play",settingsFrom="p
 try{totalXP=Math.max(0,Number(localStorage.getItem("roadline-xp"))||0)}catch{}
 let hydroSpawn=0,oncomingSpawn=0;
 let W=0,H=0,ratio=1,cockpitRatio=1,playerX=0,steer=0,speed=0,travel=0,nitro=100,traffic=[],mode='menu',last=0,countEnd=0,best=0,keys={},drag=null,boostHeld=false,brakeHeld=false,allowPortrait=false,pending=false,spawn=0,passed=0,crash=0;
+let trafficStyle=0,cameraLean=0,cameraPitch=0,cameraHeight=1.66,cameraSide=0;
+try{trafficStyle=Math.max(0,Math.min(2,Number(localStorage.getItem('fr-traffic-style'))||0))}catch{}
+const trafficStyleNames=['Mixed','Heavy vehicles','Two-wheel traffic'];
+function updateTrafficStyle(){const el=$('trafficStyleName');if(el)el.textContent=trafficStyleNames[trafficStyle];}
+if($('trafficStyle'))$('trafficStyle').onclick=()=>{trafficStyle=(trafficStyle+1)%3;try{localStorage.setItem('fr-traffic-style',String(trafficStyle))}catch{}updateTrafficStyle();reset();};
+updateTrafficStyle();
 try{best=Number(localStorage.getItem('roadline-best')||0)}catch{}
 const lanes=[-4,0,4],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function trafficVehicle(x,z,type,v,difficulty=0){const car={x,z,type,v};if(Math.random()<.18+difficulty*.40){const lane=[0,4].indexOf(x),choices=[lane-1,lane+1].filter(i=>i>=0&&i<2).map(i=>[0,4][i]);if(choices.length){car.laneTarget=choices[Math.floor(Math.random()*choices.length)];car.laneStarted=false;car.yaw=0;car.lean=0;}}return car;}
@@ -1675,10 +1681,10 @@ if(spawn<=0){
  // A shared cruise speed keeps the reserved gaps stable even under braking.
  if(region>=3){
   if(traffic.some(o=>Math.abs(o.z-z)<(o.x===x?55:30)))return;
-  const fleet=region===3?[0,1,2,3,4,6,7,7,9,10,11,12,13,14]:[0,1,2,3,6,8,8,8,10,11,12,13,14];
+const fleet=trafficStyle===1?[3,3,6,6,4,13,14,0,1]:trafficStyle===2?[10,11,12,0,1,2]:region===3?[0,1,2,3,4,6,7,7,9,10,11,12,13,14]:[0,1,2,3,6,8,8,8,10,11,12,13,14];
   const type=isHydro(routeSection(travel+z))?[3,1,6,8,0,4][hydroSpawn++%6]:fleet[Math.floor(Math.random()*fleet.length)];
   traffic.push(trafficVehicle(x,z,type,region===3?18+1.6*Math.sin(rideTime*.19):18,difficulty));
- }else if(!traffic.some(o=>o.x===x&&o.z>122))traffic.push(trafficVehicle(x,z,[0,1,2,3,4,5,6,7,10,11,12,13,14][Math.floor(Math.random()*13)],x<0?16:x>0?20:23,difficulty));
+}else if(!traffic.some(o=>o.x===x&&o.z>122)){const fleet=trafficStyle===1?[3,3,6,6,4,13,14,0,1]:trafficStyle===2?[10,11,12,0,1,2]:[0,1,2,3,4,5,6,7,10,11,12,13,14];traffic.push(trafficVehicle(x,z,fleet[Math.floor(Math.random()*fleet.length)],x<0?16:x>0?20:23,difficulty));}
 }}
 const referenceBikes=new Image();referenceBikes.onload=()=>{renderDirty=true};referenceBikes.src='bikes.webp';
 const showroomPhotos=[1,2,3].map(i=>{const img=new Image();img.onload=()=>{renderDirty=true};img.src='showroom-'+i+'.webp';return img});
@@ -1694,7 +1700,17 @@ function riderGarageDraw(){
   }else if(cockpitReady)photographicCockpit(true);
  }finally{W=oldW;H=oldH;c.restore()}
 }
-function rideCamera(){const now=performance.now(),impact=mode==='over'?Math.max(0,1-(now-crashTime)/500):0;return {lean:visualLean*.12+Math.sin(now*.045)*.025*impact,pitch:.054-grade()*.87+visualPitch+visualBounce*.003+Math.sin(now*.06)*.014*impact,height:1.66+visualBounce*.012};}
+function rideCamera(){
+ const now=performance.now(),dt=Math.min(.05,Math.max(.001,(now-(rideCamera.last||now))/1000));rideCamera.last=now;
+ const impact=mode==='over'?Math.max(0,1-(now-crashTime)/500):0;
+ const pace=clamp(speed/175,0,1),targetLean=visualLean*.12+steer*.055+Math.sin(now*.045)*.025*impact;
+ const targetPitch=.054-grade()*.87+visualPitch+pace*.012+visualBounce*.003;
+ cameraLean+=(targetLean-cameraLean)*Math.min(1,dt*10);
+ cameraPitch+=(targetPitch-cameraPitch)*Math.min(1,dt*8);
+ cameraHeight+=(1.66+pace*.045+visualBounce*.012-cameraHeight)*Math.min(1,dt*7);
+ cameraSide+=(steer*.055-cameraSide)*Math.min(1,dt*9);
+ return {lean:cameraLean,pitch:cameraPitch,height:cameraHeight,side:cameraSide};
+}
 function scene(){if(mode==='garage'){if(garageView==='live')studioDraw();return;}if(!gpu){softwareScene();return;}gl.uniform1f(loc.uShowroom,0);gl.uniform1f(loc.uBikeMode,0);uploadRoad();gl.uniform1f(loc.uRoute,routePhase(travel));const {lean,pitch,height}=rideCamera();gl.uniform1f(loc.uNight,night?1:0);gl.uniform1f(loc.uEvening,evening?1:0);gl.uniform1f(loc.uTravel,routePhase(travel));gl.uniform1f(loc.uLampTravel,travel%LAMP_SPACE);gl.uniform4fv(loc['uCarLights[0]'],vehicleLightData());gl.uniform1f(loc.uAspect,Math.max(.3,W/H));gl.uniform4f(loc.uView,Math.cos(pitch),Math.sin(pitch),Math.cos(lean),Math.sin(lean));gl.uniform3f(loc.uCam,playerX,height,0);const base=Math.floor(travel/TILE),offset=travel%TILE;const reflected=!mobileDevice&&qualityLevel===2&&reflectTarget?.ok;
 if(reflected){gl.bindFramebuffer(gl.FRAMEBUFFER,reflectTarget.fb);gl.viewport(0,0,reflectTarget.w,reflectTarget.h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc.uReflection,1);gl.uniform1f(loc.uQuality,0);gl.uniform2f(loc.uResolution,reflectTarget.w,reflectTarget.h);bindMaps(true);for(const car of traffic)if(car.z>-10&&car.z<235)drawTraffic(car);for(let j=0;j<=1;j++){const section=routeSection((base+j)*TILE),z=j*TILE-offset;drawTrees(terrainFor(base+j),z);
  if(section.kind==='crest'||(section.kind==='shore'&&routePhase((base+j)*TILE)===1440)){
