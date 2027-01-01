@@ -295,7 +295,7 @@ function snowTexture(){
 function maps(){const n=1024,a=new Uint8Array(n*n*4),e=new Uint8Array(n*n*4),g=new Float32Array(n*n);for(let i=0;i<g.length;i++)g[i]=Math.random();for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,j=i*4,v=g[i],coarse=g[Math.floor(y/8)*8*n+Math.floor(x/8)*8],crack=Math.abs(Math.sin(x*.035+Math.sin(y*.009)*2.3))<.022?.27:0;const gravel=Math.max(0,Math.min(1,.68*v+.32*coarse-crack));a[j]=Math.round(55+gravel*200);a[j+1]=Math.round(65+gravel*145);a[j+2]=Math.round(128+(g[y*n+(x+1)%n]-v)*100);a[j+3]=Math.round(128+(g[((y+1)%n)*n+x]-v)*100);const lamp=(x%16<12&&y%16<12)?255:60;e[j]=e[j+1]=e[j+2]=lamp;e[j+3]=255;}
 const w=512,h=256,hdr=new Uint8Array(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let theta=(x/w-.5)*6.283,phi=(y/h-.5)*Math.PI,dy=Math.sin(phi),dx=Math.cos(phi)*Math.cos(theta),dz=Math.cos(phi)*Math.sin(theta);let moon=Math.pow(Math.max(0,dx*.61+dy*.77+dz*.18),850)*32,halo=Math.pow(Math.max(0,dx*.61+dy*.77+dz*.18),24)*.4,sky=Math.max(0,dy)*.20+.025,star=dy>0&&Math.random()<.003?2:0;let rgb=[sky*.28+moon+halo*.25+star,sky*.51+moon*.94+halo*.5+star,sky+moon*.81+halo+star];const m=Math.max(...rgb),exp=Math.ceil(Math.log2(m)),j=(y*w+x)*4;for(let k=0;k<3;k++)hdr[j+k]=Math.min(255,rgb[k]/Math.pow(2,exp)*255);hdr[j+3]=exp+128;}return {surface:texture(n,n,a),emission:texture(n,n,e),env:texture(w,h,hdr,false),snow:snowTexture()};}
 const texMaps=gpu?maps():null;
-function setupReflect(){if(!gpu||mobileDevice)return;if(reflectTarget){gl.deleteFramebuffer(reflectTarget.fb);gl.deleteTexture(reflectTarget.tex);gl.deleteRenderbuffer(reflectTarget.depth);}const w=Math.max(1,Math.floor(canvas.width*.5)),h=Math.max(1,Math.floor(canvas.height*.5)),tex=texture(w,h,null,false),fb=gl.createFramebuffer(),depth=gl.createRenderbuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);reflectTarget={w,h,tex,fb,depth,ok};}
+function setupReflect(){if(!gpu||typeof canvas==='undefined')return;if(reflectTarget){gl.deleteFramebuffer(reflectTarget.fb);gl.deleteTexture(reflectTarget.tex);gl.deleteRenderbuffer(reflectTarget.depth);}const scale=mobileDevice?.42:.5,w=Math.max(1,Math.floor(canvas.width*scale)),h=Math.max(1,Math.floor(canvas.height*scale)),tex=texture(w,h,null,false),fb=gl.createFramebuffer(),depth=gl.createRenderbuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);reflectTarget={w,h,tex,fb,depth,ok};}
 function bindMaps(reflecting){const entries=[['uSurface',texMaps.surface],['uEnv',texMaps.env],['uEmission',texMaps.emission],['uPlanar',(!reflecting&&reflectTarget?.ok)?reflectTarget.tex:texMaps.surface],['uSnow',texMaps.snow]];entries.forEach(([name,tex],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(loc[name],i)});}
 
 const rgb=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
@@ -1605,15 +1605,15 @@ recenterButton.onclick=()=>{calibrateTilt();tiltNotice('Hold your phone in the n
 function tiltIntent(){return tiltState==='active'?tiltValue:0;}
 function resize(){
  const oldW=W,oldH=H;W=canvas.clientWidth;H=canvas.clientHeight;
- const pixelCap=mobileDevice?850000:2100000;
- ratio=Math.min(devicePixelRatio||1,mobileDevice?1.15:1.5,Math.sqrt(pixelCap/Math.max(1,W*H)))*resolutionScale;
+ const pixelCap=mobileDevice?1500000:2100000;
+ ratio=Math.min(devicePixelRatio||1,mobileDevice?1.35:1.5,Math.sqrt(pixelCap/Math.max(1,W*H)))*resolutionScale;
  const rw=Math.max(1,Math.round(W*ratio)),rh=Math.max(1,Math.round(H*ratio));
  renderDirty=true;
  if(canvas.width!==rw||canvas.height!==rh){
   canvas.width=rw;canvas.height=rh;
   gl.viewport(0,0,rw,rh);setupReflect();c.setTransform(ratio,0,0,ratio,0,0);
  }
- cockpitRatio=Math.min(devicePixelRatio||1,1.4,Math.sqrt(1100000/Math.max(1,W*H)));
+ cockpitRatio=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1400000/Math.max(1,W*H)));
  const cw=Math.max(1,Math.round(W*cockpitRatio)),ch=Math.max(1,Math.round(H*cockpitRatio));
  if(cockpit.width!==cw||cockpit.height!==ch){cockpit.width=cw;cockpit.height=ch;}
  c.setTransform(cockpitRatio,0,0,cockpitRatio,0,0);
@@ -1715,7 +1715,7 @@ function rideCamera(){
  cameraSide+=(steer*.055-cameraSide)*Math.min(1,dt*9);
  return {lean:cameraLean,pitch:cameraPitch,height:cameraHeight,side:cameraSide};
 }
-function scene(){if(mode==='garage'){if(garageView==='live')studioDraw();return;}if(!gpu){softwareScene();return;}gl.uniform1f(loc.uShowroom,0);gl.uniform1f(loc.uBikeMode,0);uploadRoad();gl.uniform1f(loc.uRoute,routePhase(travel));const {lean,pitch,height}=rideCamera();gl.uniform1f(loc.uNight,night?1:0);gl.uniform1f(loc.uEvening,evening?1:0);gl.uniform1f(loc.uTravel,routePhase(travel));gl.uniform1f(loc.uLampTravel,travel%LAMP_SPACE);gl.uniform4fv(loc['uCarLights[0]'],vehicleLightData());gl.uniform1f(loc.uAspect,Math.max(.3,W/H));gl.uniform4f(loc.uView,Math.cos(pitch),Math.sin(pitch),Math.cos(lean),Math.sin(lean));gl.uniform3f(loc.uCam,playerX,height,0);const base=Math.floor(travel/TILE),offset=travel%TILE;const reflected=!mobileDevice&&qualityLevel===2&&reflectTarget?.ok;
+function scene(){if(mode==='garage'){if(garageView==='live')studioDraw();return;}if(!gpu){softwareScene();return;}gl.uniform1f(loc.uShowroom,0);gl.uniform1f(loc.uBikeMode,0);uploadRoad();gl.uniform1f(loc.uRoute,routePhase(travel));const {lean,pitch,height}=rideCamera();gl.uniform1f(loc.uNight,night?1:0);gl.uniform1f(loc.uEvening,evening?1:0);gl.uniform1f(loc.uTravel,routePhase(travel));gl.uniform1f(loc.uLampTravel,travel%LAMP_SPACE);gl.uniform4fv(loc['uCarLights[0]'],vehicleLightData());gl.uniform1f(loc.uAspect,Math.max(.3,W/H));gl.uniform4f(loc.uView,Math.cos(pitch),Math.sin(pitch),Math.cos(lean),Math.sin(lean));gl.uniform3f(loc.uCam,playerX,height,0);const base=Math.floor(travel/TILE),offset=travel%TILE;const reflected=qualityLevel===2&&reflectTarget?.ok;
 if(reflected){gl.bindFramebuffer(gl.FRAMEBUFFER,reflectTarget.fb);gl.viewport(0,0,reflectTarget.w,reflectTarget.h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc.uReflection,1);gl.uniform1f(loc.uQuality,0);gl.uniform2f(loc.uResolution,reflectTarget.w,reflectTarget.h);bindMaps(true);for(const car of traffic)if(car.z>-10&&car.z<235)drawTraffic(car);for(let j=0;j<=1;j++){const section=routeSection((base+j)*TILE),z=j*TILE-offset;drawTrees(terrainFor(base+j),z);
  if(section.kind==='crest'||(section.kind==='shore'&&routePhase((base+j)*TILE)===1440)){
   gl.uniform1f(loc.uReflection,2);draw(terrainFor(base+j),0,0,z);gl.uniform1f(loc.uReflection,1);
