@@ -1,0 +1,23 @@
+# Forest Rider changes
+
+## Adaptive graphics
+
+### Findings
+
+The initial run passed seven of nine test files. The dam harness lacked browser audio and the winter check omitted the 360 m Indus Ice Dam. Both continuous rides also compared longitudinal distance across opposing lanes. The original reflection test never created a framebuffer.
+
+High was fixed. Mobile could allocate reflections. The ride redrew them every frame and recreated the target during resizes. The simulation could execute 15 catch-up steps. Both mirrors used 310 × 185 buffers and regenerated the scenery on refresh. Menu startup requested all four gallery images, and short audio effects created fresh players.
+
+### Changes
+
+- Settings cycles through Auto, Low, Medium and High. The new key is `fr-graphics`. Existing save keys remain in place.
+- Auto samples three-second windows. Two slow windows trigger a reduction, four fast windows allow an increase. WebGL prepares visible terrain in stages. Only sustained low performance at the lowest Auto tier reduces world resolution. The cockpit stays independent.
+- Low skips contact shadows and cinematic bloom, reduces weather, trees and vehicle lighting. Medium restores shadows and limits lighting and effects. High retains the detailed scene. Canvas uses Low or Medium and caps the world at 460,000 or 840,000 pixels.
+- High desktop planar reflections use a reusable target up to 512 pixels on its longest side and refresh at most 25 times per second. The ride skips reflections in tunnels and outside play. The interactive garage keeps its own reflected floor on eligible devices.
+- Simulation stays at 60 Hz with at most four catch-up steps per frame. Rendering uses cached texture bindings, scalar uniforms, mesh state, terrain tiles and a bounded visible vehicle list. Physics still considers all traffic.
+- Cached mirror scenery, smaller mobile buffers and 15–20 Hz mirror updates reduce cockpit work. Effects share particle data and cached glow sprites. Gallery photos load when opened, and traffic meshes load on demand. Short effects reuse audio players.
+- Added a loading overlay and opt-in diagnostics via `?debug=1`. Render CPU time covers preparation and draw submission. GPU completion and display latency are separate.
+
+### Verification
+
+Run `node --test --test-concurrency=3 tests/*.cjs` with Playwright and Chromium installed. Set `CHROME_BIN` to use a system browser. The smoke test uses a controlled frame clock, Chromium touch emulation, a simulated desktop capability check, and forced Canvas fallback. It checks application errors, WebGL errors and transitions. Hardware FPS, thermal behavior and physical tilt still need device testing.

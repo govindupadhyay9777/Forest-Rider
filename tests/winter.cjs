@@ -1,5 +1,8 @@
 const assert=require('node:assert'),fs=require('fs');
 global.window=global;global.innerWidth=844;global.innerHeight=390;global.screen={orientation:{angle:90}};global.devicePixelRatio=1;
+global.Audio=class{play(){return Promise.resolve()}pause(){}load(){}};
+global.speechSynthesis={cancel(){},speak(){},getVoices(){return []}};
+global.SpeechSynthesisUtterance=class{};
 let tags={},mem={},events={};
 const fake=()=>new Proxy(function(){},{get:(t,k)=>k in t?t[k]:fake(),apply:()=>fake()});
 function el(id){
@@ -29,7 +32,9 @@ for(let t=0;t<LOOP;t+=10){
 }
 assert(minSeparation>278);assert(maxGrade<.15);assert(maxTurn<.05);
 assert.equal(ROUTE_SECTIONS.filter(s=>s.kind==='tunnel').reduce((n,s)=>n+s.end-s.start,0),840);
-assert.equal(ROUTE_SECTIONS.filter(s=>s.kind==='bridge').reduce((n,s)=>n+s.end-s.start,0),960);
+assert.deepEqual(ROUTE_SECTIONS.filter(s=>s.kind==='bridge').map(s=>[s.name,s.end-s.start]),[
+ ['Indus Ice Dam',360],['Glacier River viaduct',480],['Blue Glacier crossing',480]
+]);
 for(const section of ROUTE_SECTIONS.filter(s=>s.kind==='bridge'||s.kind==='tunnel')){
  const mid=(section.start+section.end)/2;
  assert.equal(winterWindow(section.start,section.kind),0);
@@ -99,7 +104,12 @@ while(travel<LOOP+30){
  seen.add(routeSection(travel).start);traffic.forEach(car=>fleet.add(car.type));
  keys.arrowright=playerX<1.54;keys.arrowleft=playerX>2.48;
  update(1/60,0);assert.equal(mode,'play');
- for(let i=0;i<traffic.length;i++)for(let j=0;j<i;j++)assert(Math.abs(traffic[i].z-traffic[j].z)>17.9);
+ for(let i=0;i<traffic.length;i++)for(let j=0;j<i;j++){
+  const a=traffic[i],b=traffic[j];
+  // Oncoming vehicles pass alongside the two outbound lanes.
+  if(!!a.oncoming===!!b.oncoming)assert(Math.abs(a.z-b.z)>17.9);
+  else assert(Math.abs(a.x-b.x)>(vehicleSize(a.type)[0]+vehicleSize(b.type)[0])/2);
+ }
  frames++;
 }
 assert.equal(seen.size,ROUTE_SECTIONS.length);assert(fleet.has(9));assert(fleet.has(3));assert(fleet.has(7));

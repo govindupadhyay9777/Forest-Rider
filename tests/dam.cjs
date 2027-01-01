@@ -1,5 +1,8 @@
 const assert=require('node:assert'),fs=require('fs');
 global.window=global;global.innerWidth=844;global.innerHeight=390;global.screen={orientation:{angle:90}};global.devicePixelRatio=1;
+global.Audio=class{play(){return Promise.resolve()}pause(){}load(){}};
+global.speechSynthesis={cancel(){},speak(){},getVoices(){return []}};
+global.SpeechSynthesisUtterance=class{};
 let tags={},mem={},events={};
 const fake=()=>new Proxy(function(){},{get:(t,k)=>k in t?t[k]:fake(),apply:()=>fake()});
 function el(id){
@@ -58,7 +61,12 @@ while(travel<LOOP+30){
  if(isHydro(section))traffic.forEach(car=>fleet.add(car.type));
  keys.arrowright=playerX<1.54;keys.arrowleft=playerX>2.48;
  update(1/60,0);assert.equal(mode,'play');
- for(let i=0;i<traffic.length;i++)for(let j=0;j<i;j++)assert(Math.abs(traffic[i].z-traffic[j].z)>17.9);
+ for(let i=0;i<traffic.length;i++)for(let j=0;j<i;j++){
+  const a=traffic[i],b=traffic[j];
+  // Oncoming vehicles pass alongside the two outbound lanes.
+  if(!!a.oncoming===!!b.oncoming)assert(Math.abs(a.z-b.z)>17.9);
+  else assert(Math.abs(a.x-b.x)>(vehicleSize(a.type)[0]+vehicleSize(b.type)[0])/2);
+ }
 }
 assert.equal(seen.size,ROUTE_SECTIONS.length);
 assert(fleet.has(0)&&fleet.has(3)&&fleet.has(6));

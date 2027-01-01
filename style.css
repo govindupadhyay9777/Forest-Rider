@@ -452,8 +452,11 @@ button svg{width:24px;height:24px;display:block;pointer-events:none}button{displ
 /* Fullscreen is available before a ride; keep only settings and pause in-game. */
 .top-actions #menuFullscreen{display:none;touch-action:manipulation}
 #game[data-state=menu] .top-actions #menuFullscreen{display:grid}
-#settingsMenu .graphics-fixed{cursor:default}
-#settingsMenu .graphics-fixed strong{color:#c5f78e}
+#loadingRide{position:fixed;inset:0;z-index:10000;background:#101d1c;color:#f6fff5;display:grid;place-content:center;justify-items:center;gap:12px;font:bold 26px system-ui}
+#loadingRide small{font:14px system-ui;color:#bbf873}
+#loadingRide[hidden]{display:none}
+#diagnostics{position:fixed;z-index:11000;bottom:5px;left:50%;transform:translateX(-50%);background:#071412eb;color:#bffb87;font:12px/1.35 monospace;padding:8px;pointer-events:none;margin:0}
+#settingsMenu #qualityName{color:#c5f78e;font-size:12px;white-space:normal;text-align:right}
 
 #garage .garage-bike-card{grid-template-columns:74px auto;flex-basis:186px;gap:3px 8px;padding:5px;align-items:center}
 .bike-photo{grid-row:span 2;width:74px;height:42px;border-radius:4px;background-size:202% 202%}

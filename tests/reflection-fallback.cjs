@@ -1,14 +1,26 @@
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert');
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const source=fs.readFileSync('script.js','utf8');
-const bind=source.match(/function bindMaps\(reflecting\)\{[^\n]+/)[0];
-const setup=source.match(/function setupReflect\(\)\{[^\n]+/)[0];
-for(const target of [null,{ok:false,tex:'broken'},{ok:true,tex:'reflection'}]){
- for(const reflecting of [true,false]){
-  const bound=[],context={reflectTarget:target,texMaps:{surface:'surface',env:'env',emission:'emission',snow:'snow'},loc:{},gpu:true,mobileDevice:true,
-   gl:{TEXTURE0:0,TEXTURE_2D:1,activeTexture(){},uniform1i(){},bindTexture(type,texture){assert(texture);bound.push(texture)}}};
-  vm.runInNewContext(setup+';setupReflect();'+bind+';bindMaps('+reflecting+');',context);
-  assert.equal(bound.length,5);
-  assert.equal(bound[3],!reflecting&&target?.ok?'reflection':'surface');
+const setup=source.slice(source.indexOf('function setupReflect'),source.indexOf('const rgb='));
+for(const status of ['mobile','weak','broken','ok','null']){
+ let created=0,unit=0;
+ const bound=[];
+ const gl=new Proxy({
+  TEXTURE0:0,FRAMEBUFFER_COMPLETE:1,checkFramebufferStatus:()=>Number(status==='ok'),
+  createFramebuffer(){created++;return status==='null'?null:{}},createRenderbuffer:()=>({}),
+  activeTexture(i){unit=i},bindTexture(_,tex){assert(tex);bound[unit]=tex}
+ },{get:(t,k)=>t[k]??(()=>{})});
+ const ctx={gl,loc:{},texture:()=> 'reflection',texMaps:{surface:'surface',env:'env',emission:'emit',snow:'snow'},
+  canvas:{width:2400,height:1080},reflectTarget:null,reflectionFailed:false,lastReflect:0,
+  desktopGPU:!['mobile','weak'].includes(status),qualityLevel:0};
+ vm.createContext(ctx);vm.runInContext(setup,ctx);
+ for(const q of [0,1,2,2]){
+  ctx.qualityLevel=q;
+  const active=ctx.desktopGPU&&q===2&&status==='ok';
+  assert.equal(ctx.setupReflect(),active);
+  ctx.bindMaps(true);assert.equal(bound[3],'surface');
+  ctx.bindMaps(!active);assert.equal(bound[3],active?'reflection':'surface');
  }
+ assert.equal(created,ctx.desktopGPU?1:0);
+ if(status==='ok')assert.equal(ctx.reflectTarget.w,512);
 }
-console.log('Mobile reflection disabled, absent/failed targets and enabled reflection texture binding passed');
+console.log('Reflection allocation, reuse, cap, failure and texture binding passed');
