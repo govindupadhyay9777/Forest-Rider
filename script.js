@@ -2223,7 +2223,8 @@ function renderReplay(){
     if(o===r.other&&r.impact){
       const t=Math.max(0,viewCrash.t),ease=1-Math.exp(-4*t),slide=Math.min(1,t/1.7);
       result.x=clamp(o.x+r.impact.lateral*slide,-4.95,4.95);
-      result.z+=r.impact.vehicleDelta*slide*(o.oncoming?-1:1);
+      result.z=Math.max(3.2,result.z+r.impact.vehicleDelta*slide*(o.oncoming?-1:1));
+      result.impactVictim=true;
       result.yaw=(o.yaw||0)+r.impact.yaw*ease;
       result.lean=(o.lean||0)+(r.impact.fall?r.impact.lean*Math.min(1,t*2):r.impact.lean*Math.exp(-t*2));
       result.braking=true;
@@ -2233,7 +2234,7 @@ function renderReplay(){
       result.z-=Math.min(2,viewCrash.t*viewCrash.t*1.8);
     }
     return result;
-  }).filter(o=>o.z>4.67+vehicleSize(o.type)[1]/2);
+  }).filter(o=>o.impactVictim||o.z>4.67+vehicleSize(o.type)[1]/2);
   scene();drawImpact();impactOverlay();
  }finally{travel=before;traffic=original}
 }
