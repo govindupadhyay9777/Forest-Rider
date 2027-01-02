@@ -51,6 +51,8 @@ for(const [map,start,end,name,dam] of [
  const sections=regions[map].sections,i=sections.findIndex(q=>q.start<=start&&q.end>=end),q=sections[i];
  sections.splice(i,1,...[{...q,end:start},{start,end,name,kind:'bridge',dam,added:true},{...q,start:end}].filter(a=>a.end>a.start));
 }
+const bridgeSystem=window.ForestBridgeSystem;
+if(bridgeSystem)bridgeSystem.install(regions);
 let region=0;
 try{region=[0,1,2,3,4].find(i=>String(i)===localStorage.getItem('fr-region'))||0}catch{}
 let ROUTE_SECTIONS=regions[region].sections;
@@ -1206,19 +1208,68 @@ function crossingDetails(m,dam){
   }
  }
 }
-function tile(id,kind='forest'){const d=THEMES[kind]||THEMES.tunnel,bridge=kind==='bridge',tunnel=kind==='tunnel'||kind==='bore';seed=789+id*512+Object.keys(THEMES).indexOf(kind)*811;const m=[],positions=[[],[],[]],terrain=rgb(d.land),rock=rgb(d.rock);
+
+/* Architectural bridge details are local to a tile. The existing road sampler
+   bends this geometry and all its guardrails along the same continuous path. */
+function bridgeArchitecture(m,b,phase){
+ const col=rgb(b.color),bright=shade(col,1.22),dark=shade(col,.63);
+ const stone=rgb(region===3?'#b9ccd6':region===1?'#a98969':'#aca89c');
+ const start=Math.max(0,b.start-phase),end=Math.min(TILE,b.end-phase);
+ if(end<=start)return;
+ for(let z=start;z<end;z+=12){
+  const d=Math.min(12,end-z),center=z+d*.5;
+  for(const side of [-1,1]){
+   const x=side*6.52,outer=side*7.85;
+   // New solid bridge parapet, outside the normal road-edge collision plane.
+   box(m,x,.0,center,.34,.95,d,stone);
+   box(m,x,.95,center,.4,.16,d,bright,3);
+   if((Math.round((phase+z-b.start)/12)%2)===0)
+    box(m,x,1.19,z+.4,.15,.38,.18,col,3);
+   if(b.style==='suspension'||b.style==='cable'){
+    if((phase+z-b.start)%60===0){
+     box(m,outer,0,z,.45,11,.45,col,3);
+     girder(m,[outer,11,z],[x,1.1,Math.min(end,z+36)],.085,bright,3);
+     if(b.style==='suspension'&&side>0)
+      girder(m,[-7.85,11,z],[7.85,11,z],.24,col,3);
+    }
+   }else if(b.style==='truss'||b.style==='timber'){
+    const height=b.style==='truss'?6.8:4.4;
+    if((phase+z-b.start)%24===0){
+     box(m,outer,0,z,.34,height,.34,col,3);
+     girder(m,[outer,1,z],[outer,height,Math.min(end,z+24)],.17,dark,3);
+     if(side>0&&b.style==='truss')girder(m,[-7.85,height,z],[7.85,height,z],.23,bright,3);
+    }
+   }else if(b.style==='arch'||b.style==='stone'||b.style==='viaduct'){
+    if((phase+z-b.start)%48===0){
+     box(m,outer,-8,z,1.6,8,2,stone);
+     if(b.style==='stone')box(m,outer,2.1,z,1.1,2.1,2.5,stone);
+     else{
+      girder(m,[outer,-6,z],[outer,0,Math.min(end,z+36)],.52,col,3);
+      girder(m,[outer,0,z],[outer,-6,Math.min(end,z+36)],.52,col,3);
+     }
+    }
+   }
+   if((phase+z-b.start)%24===0)box(m,x,1.05,z+.3,.07,.09,.22,rgb('#f2d6a0'),4);
+  }
+  // Under-deck ribs sit entirely below the driveable road surface.
+  if((phase+z-b.start)%24===0)box(m,0,-1.75,center,13,.5,.7,dark,3);
+ }
+}
+
+function tile(id,kind='forest',absolutePhase=id*TILE){const d=THEMES[kind]||THEMES.tunnel,bridge=kind==='bridge',tunnel=kind==='tunnel'||kind==='bore';seed=789+id*512+Object.keys(THEMES).indexOf(kind)*811;const m=[],positions=[[],[],[]],terrain=rgb(d.land),rock=rgb(d.rock);
  const span=region===2?38:105;
  const stop=region===4&&['works','shore','ravine','crest','river','bore'].includes(kind)?null:stopAt(id,kind);if(stop)storefront(m,stop);
- const crossing=routeSection(id*TILE);
- if(region<4&&bridge&&crossing.added)crossingDetails(m,crossing.dam);
+ const crossing=routeSection(absolutePhase);
+ if(region<4&&bridge&&crossing.added&&!bridgeSystem?.at(region,absolutePhase))crossingDetails(m,crossing.dam);
  const hydro=region===4&&['works','shore','crest','ravine','river','bore'].includes(kind);
  if(hydro)hydroTile(m,kind,id,positions);
  else if(region===4&&!tunnel)cityTile(m,kind,id);
  else if(region!==3)ground(m,-span,span,0,TILE,bridge?-10:-.04,terrain,2);
  if(region===3&&tunnel)for(const side of [-1,1])winterTunnelTerrain(m,side,id*TILE);
- if(region===3&&bridge){for(const side of [-1,1])coldTile(m,kind,side,id,positions);winterBridge(m,id*TILE);}
+ if(region===3&&bridge){for(const side of [-1,1])coldTile(m,kind,side,id,positions);winterBridge(m,absolutePhase);}
  if(kind==='lake')ground(m,13,105,0,TILE,-.025,rgb('#376c78'),3);
- ground(m,-6.55,6.55,0,TILE,-.012,rgb(region===3?'#d1dce0':'#88877b'),1);ground(m,-6,6,0,TILE,0,rgb(region===3?'#303a41':'#575957'),1);
+ if(bridge&&bridgeSystem){const design=bridgeSystem.at(region,absolutePhase+1);if(design)bridgeArchitecture(m,design,absolutePhase);}
+  ground(m,-6.55,6.55,0,TILE,-.012,rgb(region===3?'#d1dce0':'#88877b'),1);ground(m,-6,6,0,TILE,0,rgb(region===3?'#303a41':'#575957'),1);
  for(const x of [-5.8,5.8])ground(m,x-.06,x+.06,0,TILE,.013,rgb('#e0ded0'));
  for(let z=0;z<TILE;z+=10){for(const x of [-2,2])ground(m,x-.055,x+.055,z,z+4.3,.012,rgb('#e6e4d8'));if(!bridge)for(const x of [-5.8,5.8])box(m,x,.015,z+.6,.105,.026,.09,rgb(tunnel?'#f4d59b':'#d4c8a0'),tunnel?4:0);}
  for(const side of [-1,1]){
@@ -1250,7 +1301,7 @@ function terrainFor(index){
   const cached=terrainTiles.get(key);
   terrainTiles.delete(key);terrainTiles.set(key,cached);return cached;
  }
- const fresh=tile(variant,kind);
+ const fresh=tile(variant,kind,phase);
  terrainTiles.set(key,fresh);
  if(terrainTiles.size>(region===4?12:9)){
   const oldest=terrainTiles.keys().next().value,old=terrainTiles.get(oldest);
@@ -2062,7 +2113,9 @@ function startReplay(reason,other){
  const edge=!other,relative=Math.abs(speed/3.6-(other?.v||0));
  const side=edge?-Math.sign(playerX||steer||1):Math.sign(playerX-other.x||-steer||1);
  const force=clamp((relative*(edge?.72:other.oncoming?1.25:1)+Math.abs(steer)*6)/49,.21,1);
- replay={speed,force,side,reason,relative,other,origin:playerX,offset:0,elapsed:0,started:false,
+ const otherMass=other?(isMoto(other.type)?240:other.type===3||other.type===6?7500:1500):0;
+  const impact=other&&bridgeSystem?bridgeSystem.resolveImpact({playerSpeed:speed/3.6,otherSpeed:other.v,otherMass,side,headOn:!!other.oncoming}):null;
+  replay={speed,force,side,reason,relative,other,impact,origin:playerX,offset:0,elapsed:0,started:false,
   distance:Math.min(22,(speed/3.6)*(.21+.24*force)),slow:speed>=120,
   kind:edge?'edge':other.oncoming?'head-on':Math.abs(other.x-playerX)>.7?'side':'rear'};
  $('game').classList.add('replaying');$('skipCrash').hidden=false;
@@ -2158,7 +2211,18 @@ function renderReplay(){
  const before=travel,original=traffic,r=replay;
  try{
   travel+=r.offset;
-  traffic=original.map(o=>({...o,z:o.z+(o.v||0)*viewCrash.t-r.offset})).filter(o=>o.z>4.67+vehicleSize(o.type)[1]/2);
+  traffic=original.map(o=>{
+    const result={...o,z:o.z+(o.v||0)*viewCrash.t-r.offset};
+    if(o===r.other&&r.impact){
+      const t=Math.max(0,viewCrash.t),ease=1-Math.exp(-4*t),slide=Math.min(1,t/1.7);
+      result.x=clamp(o.x+r.impact.lateral*slide,-4.95,4.95);
+      result.z+=r.impact.vehicleDelta*slide*(o.oncoming?-1:1);
+      result.yaw=(o.yaw||0)+r.impact.yaw*ease;
+      result.lean=(o.lean||0)+(r.impact.fall?r.impact.lean*Math.min(1,t*2):r.impact.lean*Math.exp(-t*2));
+      result.braking=true;
+    }
+    return result;
+  }).filter(o=>o.z>4.67+vehicleSize(o.type)[1]/2);
   scene();drawImpact();impactOverlay();
  }finally{travel=before;traffic=original}
 }
