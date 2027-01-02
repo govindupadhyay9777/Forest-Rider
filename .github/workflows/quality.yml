@@ -14,5 +14,6 @@ jobs:
           node-version: '22'
       - name: Check and test
         run: |
+          node --check bridge-system.js
           node --check script.js
-          node --test tests/smoke.test.cjs
+          node --test tests/*.test.cjs
