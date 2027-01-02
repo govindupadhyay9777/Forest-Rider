@@ -1622,6 +1622,13 @@ function driveTraffic(car,dt){
  if(car.cruise==null)car.cruise=car.v;
  const phase=rideTime*.19;
  let target=region===3?18+1.6*Math.sin(phase):car.cruise+.72*Math.sin(phase);
+  // Bridge approach: anticipate steering radius and reduce traffic speed before
+  // narrow curved spans. Road centreline remains the single geometry source.
+  const bridge=bridgeSystem?.at(region,routePhase(travel+car.z+car.v*2));
+  if(bridge){
+    const curve=region?Math.abs(Math.sin(sample(travel+car.z+18)[3]-sample(travel+car.z)[3])):Math.abs(bend());
+    target=Math.min(target,Math.max(9,19-curve*42));
+  }
  let warning=false;
  for(const lead of traffic){
   const gap=lead.z-car.z;
@@ -2220,6 +2227,10 @@ function renderReplay(){
       result.yaw=(o.yaw||0)+r.impact.yaw*ease;
       result.lean=(o.lean||0)+(r.impact.fall?r.impact.lean*Math.min(1,t*2):r.impact.lean*Math.exp(-t*2));
       result.braking=true;
+    }else if(r.other&&Math.abs(o.z-r.other.z)<23&&viewCrash.t<1.6){
+      // Localized emergency braking during the short crash replay.
+      result.braking=true;
+      result.z-=Math.min(2,viewCrash.t*viewCrash.t*1.8);
     }
     return result;
   }).filter(o=>o.z>4.67+vehicleSize(o.type)[1]/2);
@@ -2231,12 +2242,12 @@ $('resultLabel').textContent='RIDE ENDED';$('resultText').textContent=reason;$('
 function update(dt,t){if(mode==='settings')return;if(mode==='count'){let n=Math.min(3,Math.ceil((countEnd-t)/900));$('count').textContent=n>0?n:'GO';if(n!==lastCue&&n>0){lastCue=n;say(String(n));}if(t>=countEnd){mode='play';setState();$('count').classList.add('hidden');say('Go!');}return;}if(mode!=='play')return;
 const intent=steeringInput();steer+=(intent-steer)*Math.min(1,dt*9);const prevX=playerX;playerX+=steer*dt*(5.4+speed*.017)*(.85+selectedModel().hand/600);if(Math.max(Math.abs(prevX),Math.abs(playerX))+bikeRadius()>=6){playerX=Math.sign(playerX)*(6-bikeRadius());
  const edge=routeSection(travel);
- end(edge.kind==='tunnel'?'Tunnel wall collision':isHydro(edge)?'Barrier collision':'Road edge collision');return;}
+ end(edge.kind==='tunnel'?'Tunnel wall collision':edge.kind==='bridge'?'Bridge guardrail collision':isHydro(edge)?'Barrier collision':'Road edge collision');return;}
 const boost=(keys[' ']||boostHeld)&&nitro>0,brake=keys.s||keys.arrowdown||brakeHeld;if(boost&&!nitroAudioOn)nitroAudioOn=true;if(boost)loopFx('nitro-loop',true,.08,1);else if(nitroAudioOn){loopFx('nitro-loop',false);nitroAudioOn=false;}nitro=clamp(nitro+dt*(boost?-22:4),0,100);const target=brake?42:boost?selectedModel().top:selectedModel().top*.68;speed+=(target-speed)*Math.min(1,dt*(brake?2.6:.6+selectedModel().acc*.0025));speed-=grade()*25*dt;const delta=speed/3.6*dt;travel+=delta;rideTime+=dt;const difficulty=clamp((rideTime-35)/240,0,1);topSpeed=Math.max(topSpeed,speed);if(boost)boostTime+=dt;const currentGear=Math.min(6,Math.max(1,Math.floor(speed/31)+1));if(lastGear&&currentGear!==lastGear)playFx(currentGear>lastGear?'gear-up':'gear-down',.44);lastGear=currentGear;
 for(const car of traffic){
  driveTraffic(car,dt);
  const carPrevX=car.x,prev=car.z;car.z+=(car.v-speed/3.6)*dt;car.roll=(car.roll||0)+Math.abs(car.v)*dt;
- if(car.laneTarget!==undefined){if(!car.laneStarted&&car.z<100&&car.z>55&&laneClear(car)){car.laneStarted=true;car.indicator=Math.sign(car.laneTarget-car.x);car.signalTime=0;car.changeTime=0;car.changeStart=car.x;}if(car.laneStarted){car.signalTime+=dt;if(car.signalTime>1.0&&(car.changeTime>0||laneClear(car))){car.changeTime+=dt;const t=clamp(car.changeTime/(car.type===6?4.5:car.type===3?4:3),0,1),ease=t*t*(3-2*t);car.x=car.changeStart+(car.laneTarget-car.changeStart)*ease;if(t>=1){car.x=car.laneTarget;delete car.laneTarget;delete car.indicator;}}}}
+ if(car.laneTarget!==undefined){if(!car.laneStarted&&car.z<100&&car.z>55&&!bridgeSystem?.at(region,routePhase(travel+car.z))&&laneClear(car)){car.laneStarted=true;car.indicator=Math.sign(car.laneTarget-car.x);car.signalTime=0;car.changeTime=0;car.changeStart=car.x;}if(car.laneStarted){car.signalTime+=dt;if(car.signalTime>1.0&&(car.changeTime>0||laneClear(car))){car.changeTime+=dt;const t=clamp(car.changeTime/(car.type===6?4.5:car.type===3?4:3),0,1),ease=t*t*(3-2*t);car.x=car.changeStart+(car.laneTarget-car.changeStart)*ease;if(t>=1){car.x=car.laneTarget;delete car.laneTarget;delete car.indicator;}}}}
  const lateralSpeed=(car.x-carPrevX)/Math.max(dt,.001),yawTarget=-Math.atan2(lateralSpeed,Math.max(8,car.v))*.95;car.yaw=(car.yaw||0)+(yawTarget-(car.yaw||0))*Math.min(1,dt*9);const leanTarget=-car.yaw*(isMoto(car.type)?1.65:.29);car.lean=(car.lean||0)+(leanTarget-(car.lean||0))*Math.min(1,dt*7);
  if(prev>0&&car.z<=0){passed++;if(Math.abs(car.x-playerX)<1.35)nearMisses++;if(car.oncoming)playFx(car.type===3||car.type===6||car.type===7?'traffic-truck':'traffic-car',.62);}const [width,length]=vehicleSize(car.type);
  if(sweptHit(prevX-carPrevX,playerX-car.x,prev,car.z,0,width*.5+bikeRadius(),length*.5+.82)){end('Traffic collision',car);return;}}
